@@ -1,0 +1,834 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise]{cleveref}
+\setlength{\emergencystretch}{1.6em}
+\hypersetup{pdftitle={The semidefinite relaxation at the maximum-likelihood signs in Gaussian Z2 synchronization},
+  pdfauthor={Yitzchak Shmalo}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+\crefname{theorem}{Theorem}{Theorems}
+\crefname{lemma}{Lemma}{Lemmas}
+\crefname{proposition}{Proposition}{Propositions}
+\crefname{corollary}{Corollary}{Corollaries}
+\crefname{remark}{Remark}{Remarks}
+\crefname{section}{Section}{Sections}
+\crefname{table}{Table}{Tables}
+\crefname{figure}{Figure}{Figures}
+
+\newcommand{\PP}{\mathbb P}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\T}{^{\mathsf T}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Poi}{\operatorname{Poi}}
+\newcommand{\SDP}{\operatorname{SDP}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\ip}[1]{\langle #1\rangle}
+
+\title{The semidefinite relaxation at the maximum-likelihood signs in Gaussian $\mathbb Z_2$ synchronization}
+\author{Yitzchak Shmalo\thanks{Einstein Institute of Mathematics and the Rachel and Selim Benin School of
+Computer Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Work done while in research partnership with Axia (BRAG Research Partnership).}}
+\date{December 22, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In Gaussian $\ZZ_2$ synchronization one observes $A=zz\T-I+\sigma W$ with $z\in\{\pm1\}^n$, and the maximum-likelihood estimate $x$ maximizes $x\T Ax$ over sign vectors. We determine when the standard semidefinite relaxation is tight, that is, when its value is attained at $xx\T$. Let $p=\Phi(-\sqrt{n-1}/\sigma)$ and suppose $(n-1)/(2\sigma^2\log n)\to a>1/2$. If $np\to0$ the relaxation is tight with high probability, and if $np\to\infty$ it is not. If $np\to\lambda$, the probability of tightness tends to $\exp(-\lambda(e-1/e))$. The excess of the relaxation over the maximum of $x\T Ax$, divided by $\sigma^2$, converges to the sum of $(1-\abs r)_+^2$ over a Poisson process with intensity $\lambda e^r\,dr$, and it is attained to this precision by matrices of rank two. In this window the leading eigenvector of every solution of the relaxation still rounds to $\pm x$. We also give the correction to the limit law up to an error $O((\log n)^{-3})$. If the triangle inequalities are added, the relaxation is tight with high probability for every $a>1/2$.
+\end{abstract}
+
+\noindent\emph{2020 Mathematics Subject Classification.} 90C22, 62F12, 60B20, 60G70.
+
+\noindent\emph{Keywords.} Synchronization, semidefinite relaxation, maximum likelihood, random Laplacian matrix, Poisson limit, triangle inequalities.
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{The question}
+Let $z\in\{-1,1\}^n$ and let $W$ be a real symmetric $n\times n$ matrix with zero diagonal and independent standard normal entries above the diagonal. One observes
+\begin{equation}\label{eq:model}
+ A=zz\T-I+\sigma W ,
+\end{equation}
+so that $A_{ii}=0$ and $A_{ij}=z_iz_j+\sigma W_{ij}$ for $i\ne j$. The maximum-likelihood estimates of $z$ are the maximizers of $x\T Ax$ over $\{-1,1\}^n$. Almost surely there is exactly one pair $\pm x$ of them, because $x\T Ax-y\T Ay$ is a nondegenerate Gaussian variable when $y\ne\pm x$. The usual semidefinite relaxation, which goes back to Goemans and Williamson~\cite{GW} for Max-Cut, is
+\begin{equation}\label{eq:sdp}
+ \SDP(A)=\max\{\tr(AX):\ X\in\RR^{n\times n}\text{ positive semidefinite},\ X_{ii}=1\text{ for all }i\}.
+\end{equation}
+We call it \emph{tight} if $\SDP(A)=x\T Ax$, that is, if $xx\T$ is a solution of~\eqref{eq:sdp}. We orient $x$ so that $z\T x\ge0$, and write
+\begin{equation}\label{eq:params}
+ m=n-1,\qquad u=\frac{\sqrt m}\sigma,\qquad p=\Phi(-u),\qquad a_n=\frac{u^2}{2\log n},
+\end{equation}
+where $\Phi$ is the standard normal distribution function. ``With high probability'' means with probability tending to $1$ as $n\to\infty$.
+
+Bandeira, Khoo and Singer~\cite{BKS} observed that semidefinite relaxations of maximum-likelihood problems tend to be tight even when the maximum-likelihood estimate is not the planted signal, and asked for an explanation. For phase synchronization, where $z$ has complex entries of modulus one, tightness was proved by Bandeira, Boumal and Singer~\cite[Theorem 2.1]{BBS} for $\sigma\le n^{1/4}/18$ and by Zhong and Boumal~\cite{ZB} for $\sigma\le c_0\sqrt{n/\log n}$. Bandeira's lecture notes ask whether the relaxation is tight for all $\sigma$ up to $\sqrt n$, apart from logarithmic factors~\cite[Open Problem 10.2]{BanNotes}, and for which $\sigma$ the projected power method finds the maximum-likelihood estimate~\cite[Open Problem 10.1]{BanNotes}. Ling~\cite[Theorem 3.1]{Ling} proved tightness for synchronization over $O(d)$ for $\sigma<c_0\sqrt n/(\sqrt d(\sqrt d+\sqrt{\log n}))$; for $d=1$ this is the binary problem. The constants $c_0$ in these results are small and not explicit. Zhang~\cite[Theorem 1.1]{Zhang} obtained tightness for phases under $\sigma^2\le\min\{Cn,n/(9\log n)\}$, and an exponentially small distance between the relaxation and the maximum-likelihood estimate for larger $\sigma$.
+
+In the binary problem the planted signal is an extreme case. Bandeira~\cite[Proposition 2.3]{Ban} proved that $zz\T$ is the unique solution of~\eqref{eq:sdp} with high probability if $\sigma\le\sqrt{n/((2+\epsilon)\log n)}$, that is, for $a>1$; the corresponding threshold in the stochastic block model is due to Abbe, Bandeira and Hall~\cite{ABH}. The smallest eigenvalue that decides whether $zz\T$ is a solution is, after centring, the extreme eigenvalue of a random Laplacian matrix. Campbell, Luh, O'Rourke, Arenas-Velilla and P\'erez-Abreu~\cite[Theorem 1.2 and Corollary 1.6]{CLOAP} found its fluctuations and the Poisson limit of the extreme eigenvalues. In our notation their Theorem 1.2 says that if $np\to\lambda$ then
+\begin{equation}\label{eq:planted}
+ \PP(zz\T\text{ is a solution of~\eqref{eq:sdp}})\to e^{-e\lambda}
+\end{equation}
+(see \cref{rem:cloap}). So \eqref{eq:planted} is known. Campbell, Luh and O'Rourke~\cite{CLO} extended the Poisson limit to sub-Gaussian entries.
+
+For $a<1$ the error rate of the relaxation as an estimator of $\pm z$ is known on the logarithmic scale. Fei and Chen~\cite[Theorems 2 and 3]{FC} proved that the signs of the leading eigenvector of any solution $X$ differ from $\pm z$ in at most $n^{1-a+o(1)}$ places with high probability, and that no estimator has a smaller error on this scale. Gao and Zhang~\cite[Theorem 4.2]{GZ} proved that $n^{-2}\norm{X-zz\T}_F^2\le n^{-a+o(1)}$ with high probability, where $\norm\cdot_F$ is the Frobenius norm. Both results measure the distance from $X$ to the planted signs. By \cite[Section 4.2]{FC} the first bound also holds for the maximum-likelihood signs. So these rates do not decide if $xx\T$ is a solution, which is the question here.
+
+For $a<1$ the maximum-likelihood signs differ from $\pm z$. In~\cite{Sh} it is shown that for every $a>1/2$ the iteration $x\mapsto\sgn(Ax)$, started from the rounded leading eigenvector of $A$, reaches $\pm x$ with high probability \cite[Theorem 1.1]{Sh}, and that $x$ has about $np$ planted errors, with a Poisson limit when $np\to\lambda$ \cite[Theorem 1.2]{Sh}. Whether the semidefinite relaxation also finds $x$ in this range was left open there: the fourth open problem of~\cite{Sh} asks if the probability of tightness tends to $0$ for $1/2<a<1$, and for its limit when $np\to\lambda$. We answer both questions.
+
+\subsection{Results}\label{sec:results}
+All results are for
+\begin{equation}\label{eq:range}
+ a_n\to a\in(1/2,\infty).
+\end{equation}
+The \emph{planted fields} and the \emph{stabilities} are
+\begin{equation}\label{eq:fields}
+ h_i=z_i(Az)_i=m+\sigma\sum_{j\ne i}z_iz_jW_{ij},\qquad \ell_i=x_i(Ax)_i .
+\end{equation}
+Flipping $x_i$ changes $x\T Ax$ by $-4\ell_i$, so $\ell_i\ge0$. Put
+\begin{equation}\label{eq:S}
+ S=\diag(\ell_1,\dots,\ell_n)-A .
+\end{equation}
+Then $Sx=0$, and the relaxation is tight if and only if $S$ is positive semidefinite (\cref{lem:cert}). For $t\in\RR$ let $N_S(t)$ be the number of eigenvalues of $S$ on the orthogonal complement $x^\perp$ that are smaller than $t\sigma^2$.
+
+\begin{theorem}\label{thm:spec}
+Assume~\eqref{eq:range} and let $K>0$. There are numbers $\kappa_n\to0$ such that with high probability, for all $t\in[-K,K]$,
+\[
+ \#\{i:\abs{h_i}<(1+t-\kappa_n)\sigma^2\}\le N_S(t)\le\#\{i:\abs{h_i}<(1+t+\kappa_n)\sigma^2\}.
+\]
+The same holds if $S$, $x$ and $\abs{h_i}$ are replaced by $\diag(z_i(Az)_i)-A$, $z$ and $h_i$.
+\end{theorem}
+
+Thus the $j$-th lowest eigenvalue of $S$ on $x^\perp$ is the $j$-th smallest number $\abs{h_i}$, minus $\sigma^2$, up to an error $o(\sigma^2)$, for eigenvalues of order $\sigma^2$. Up to such errors the relaxation is tight if and only if no planted field lies in $(-\sigma^2,\sigma^2)$. The statement about $z$ is a form of the result of~\cite{CLOAP}.
+
+\begin{theorem}\label{thm:window}
+Suppose $np\to\lambda\in(0,\infty)$, equivalently $u^2=2\log n-\log\log n+c+o(1)$ with $\lambda=e^{-c/2}/(2\sqrt\pi)$. Let $\Pi$ be a Poisson process on $\RR$ with intensity $\lambda e^r\,dr$.
+\begin{enumerate}
+\item[(i)] For every $K$ the point process on $(-\infty,K]$ formed by the eigenvalues of $S$ on $x^\perp$ divided by $\sigma^2$ converges in law to $\{\abs r-1:r\in\Pi\}$, a Poisson process with intensity $2\lambda\cosh(t+1)\,dt$ on $t>-1$. The convergence is joint with that of the number of planted errors $\#\{i:x_i\ne z_i\}$ to $\#\{r\in\Pi:r<0\}$.
+\item[(ii)] The number of negative eigenvalues of $S$ converges in law to $\Poi(\lambda(e-1/e))$, and
+\begin{align*}
+ \PP(\text{the relaxation is tight})&\to\exp(-\lambda(e-e^{-1})),\\
+ \PP(\text{the relaxation is tight}\mid x=z)&\to\exp(-\lambda(e-1)).
+\end{align*}
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}\label{thm:outside}
+Assume~\eqref{eq:range}.
+\begin{enumerate}
+\item[(i)] If $np\to0$, then with high probability $x=z$ and $xx\T$ is the unique solution of~\eqref{eq:sdp}.
+\item[(ii)] If $np\to\infty$, in particular if $1/2<a<1$, then with high probability the relaxation is not tight, and the number of negative eigenvalues of $S$ divided by $np$ converges to $e-1/e$ in probability.
+\end{enumerate}
+\end{theorem}
+
+Part (i) is known for $a>1$ \cite[Proposition 2.3]{Ban}. If $np\to0$ and $a=1$, then~\eqref{eq:planted} already implies it apart from the uniqueness, because the event in~\eqref{eq:planted} is monotone in $\sigma$ (\cref{rem:cloap}). By part (ii), for $1/2<a<1$ the relaxation does not return $x$, although the sign iteration does by \cite[Theorem 1.1]{Sh}. By \cref{thm:window} and~\eqref{eq:planted}, when $np\to\lambda$ the conditional probability of tightness given $x\ne z$ tends to
+\[
+ \frac{e^{-\lambda(e-1/e)}-e^{-\lambda e}}{1-e^{-\lambda}}<\frac1e .
+\]
+So for $a>1/2$ tightness beyond exact recovery occurs only in the window, and there with limiting conditional probability less than $1/e$ (the inequality is proved after \cref{lem:cert}).
+
+The next result measures the failure. For $r\ge2$ let
+\begin{equation}\label{eq:Dr}
+ D_r=\sigma^{-2}\Bigl(\max\{\tr(AX):X\succeq0,\ X_{ii}=1,\ \rank X\le r\}-x\T Ax\Bigr),
+\end{equation}
+so that $0\le D_2\le D_3\le\dots\le D_n$ and $D_n=\sigma^{-2}(\SDP(A)-x\T Ax)$. The maxima in \eqref{eq:Dr} are the values of the Burer--Monteiro factorizations of rank $r$.
+
+\begin{theorem}\label{thm:excess}
+Assume~\eqref{eq:range}. There are numbers $\zeta_n\to0$ such that with high probability, for all $2\le r\le n$,
+\[
+ \Bigl|D_r-\sum_{i=1}^n\Bigl(1-\frac{\abs{h_i}}{\sigma^2}\Bigr)_+^2\Bigr|\le\zeta_n\bigl(1+\#\{i:\abs{h_i}<2\sigma^2\}\bigr).
+\]
+\begin{enumerate}
+\item[(i)] If $np\to\lambda\in(0,\infty)$, then $D_2$ and $D_n$ converge in law to $\sum_{r\in\Pi}(1-\abs r)_+^2$, and $D_n-D_2\to0$ in probability. The limit has an atom of mass $\exp(-\lambda(e-1/e))$ at $0$ and mean $4\lambda(\sinh1-1)$.
+\item[(ii)] If $np\to\infty$, then $D_2/(np)$ and $D_n/(np)$ converge to $4(\sinh1-1)=0.7008\ldots$ in probability.
+\end{enumerate}
+\end{theorem}
+
+In the window the solutions of the relaxation can be described row by row, and they still determine $x$.
+
+\begin{theorem}\label{thm:solution}
+Suppose $np\to\lambda\in(0,\infty)$. Let $\mathcal X$ be the set of all matrices that attain the maximum in~\eqref{eq:Dr} for some $r\in\{2,\dots,n\}$; it contains all solutions of~\eqref{eq:sdp}. Then
+\[
+ \sup_{X\in\mathcal X}\ \max_{1\le i\le n}\ \Bigl|\frac1n\sum_{j=1}^nx_ix_jX_{ij}-\min\Bigl(\frac{\abs{h_i}}{\sigma^2},1\Bigr)\Bigr|\to0\quad\text{in probability.}
+\]
+With high probability, for every $X\in\mathcal X$ the largest eigenvalue of $X$ is simple, its eigenvector $f$ has no zero entry, and $\sgn(f)=\pm x$.
+\end{theorem}
+
+The convergence in \cref{thm:window} is slow, because the natural parameter is $u^{-2}\approx(2\log n)^{-1}$. The next theorem gives the corrections.
+
+\begin{theorem}\label{thm:finite}
+Suppose $c_1\le np\le c_2$ for constants $0<c_1<c_2$, and put
+\begin{equation}\label{eq:s}
+ s=1+\frac2{u^2}+\frac9{u^4},\qquad m_n=n\bigl[\Phi(-u+s/u)-\Phi(-u-s/u)\bigr].
+\end{equation}
+The total variation distance between the law of the number of negative eigenvalues of $S$ and $\Poi(m_n)$ is $O((\log n)^{-3})$. In particular
+\begin{align}
+ \PP(\text{the relaxation is tight})&=e^{-m_n}+O((\log n)^{-3})\label{eq:finite}\\
+ &=\exp\Bigl\{-np\Bigl[e-\frac1e+\frac{5e+7/e}{2u^2}\Bigr]\Bigr\}+O((\log n)^{-2}).\label{eq:first}
+\end{align}
+The probability that $zz\T$ is a solution of~\eqref{eq:sdp} is $\exp\{-n\Phi(-u+s/u)\}+O((\log n)^{-3})$.
+\end{theorem}
+
+The numbers $2$ and $9$ are the second and fourth moments of the free convolution of a standard normal and a semicircular law, which is the limiting spectral distribution of the normalized Laplacian of $W$; see~\cite{BDJ}.
+
+Finally, a stronger relaxation is tight in the whole range. Consider~\eqref{eq:sdp} with the additional constraints
+\begin{equation}\label{eq:tri}
+ 1+\vartheta_i\vartheta_jX_{ij}+\vartheta_i\vartheta_kX_{ik}+\vartheta_j\vartheta_kX_{jk}\ge0\qquad\text{for all distinct }i,j,k\text{ and all }\vartheta_i,\vartheta_j,\vartheta_k\in\{-1,1\}.
+\end{equation}
+They hold for $X=yy\T$ with $y\in\{-1,1\}^n$, because the left side is then $\frac12((\vartheta_iy_i+\vartheta_jy_j+\vartheta_ky_k)^2-1)\ge0$. These triangle inequalities are a common strengthening for Max-Cut; see~\cite{RRW}.
+
+\begin{theorem}\label{thm:tri}
+Assume~\eqref{eq:range}. With high probability $xx\T$ is the unique solution of~\eqref{eq:sdp} with the constraints~\eqref{eq:tri}.
+\end{theorem}
+
+The strengthened program has $O(n^3)$ linear constraints. A solver returns a matrix whose value is close to the maximum. If this matrix is feasible, then for $a>1/2$ its entries can be rounded to signs, and the rounded vector is $\pm x$ with high probability (see the end of \cref{sec:tri}). \Cref{prop:tricert} certifies the result: it is a criterion in terms of $A$ and the rounded vector alone, and it uses the triangle inequalities. So the maximum-likelihood signs can be computed and certified in polynomial time by convex optimization, while for $a<1$ the program without~\eqref{eq:tri} does not suffice. \Cref{thm:tri} depends on two lemmas of~\cite{Sh}, which are quoted in \cref{sec:tri}. The proofs of the other theorems do not use~\cite{Sh}. We are not aware of earlier results that decide, for $1/2<a<1$ or in the window, if the relaxation is tight at the maximum-likelihood signs when these are not the planted signs.
+
+\subsection{Idea of the proofs}
+Take $z=\one$. The diagonal entries of $S$ are of order $n$ except at a few \emph{weak} sites. Eliminate all other sites. If $i$ is weak, the row $\sigma W_{i\cdot}$ has squared norm about $\sigma^2n$, and the eliminated block is about $n$ times the identity, so the elimination lowers the diagonal entry $\ell_i$ by $\sigma^2n/n=\sigma^2$. Different rows of $W$ are almost orthogonal and nothing else matters at this scale. Hence there is one negative eigenvalue for every site with $\ell_i<\sigma^2$. The maximum-likelihood signs are chosen from the same matrix $W$. For $a>1/2$ they differ from $z$ in fewer than $n^b$ places with $b<1/2$, and this changes each field by at most $O(n^{b+1/2})=o(\sigma^2)$, so $\ell_i$ can be replaced by $\abs{h_i}$. The absolute value appears because the maximizer aligns $x_i$ with its field; it accounts for the factor $e-1/e$ in place of $e$. The numbers $h_i/\sigma^2$ near $0$ form a Poisson process, since the Gaussian density of $h_i$ grows like $e^r$ on this scale.
+
+If site $i$ is weak, the relaxation can gain by turning the unit vector $v_i$ that represents $i$ out of the common direction. With $\ip{v_i,v}=\tau$ and the response of the other sites the gain is $\sigma^2(1-\tau^2)-2\ell_i(1-\tau)$, which is largest at $\tau=\ell_i/\sigma^2$ and then equals $\sigma^2(1-\ell_i/\sigma^2)^2$. For the matching upper bound we give a dual solution in which the dual variable of every weak site is $(1+o(1))\sigma^2$.
+
+\Cref{sec:prelim} contains the certificate and the estimates for the noise. The spectrum of $S$ is treated in \cref{sec:spec}, the value and the solutions of the relaxation in \cref{sec:value}, the corrections in \cref{sec:finite}, and the triangle inequalities in \cref{sec:tri}. \Cref{sec:num} compares the results with simulations.
+
+\section{Preliminaries}\label{sec:prelim}
+
+Replacing $A$ by $\diag(z)A\diag(z)$ and $W$ by $\diag(z)W\diag(z)$, which has the law of $W$, changes $X$ to $\diag(z)X\diag(z)$ and $x_i$ to $z_ix_i$. The constraints in~\eqref{eq:sdp}, the constraints~\eqref{eq:tri}, the spectrum of $S$ and all quantities in \cref{sec:results} are unchanged. \emph{From now on $z=\one$}, so that
+\[
+ A=J-I+\sigma W,\qquad J=\one\one\T,\qquad h=A\one,\qquad \one\T x\ge0 .
+\]
+We write $\norm\cdot$ for the Euclidean norm of vectors and the operator norm of matrices, $\abs U$ for the size of a set $U$, and $M_{UV}$ for the block of a matrix $M$ with rows in $U$ and columns in $V$. The letters $c,C>0$ stand for constants that may change from line to line; they depend only on the sequence $(a_n)$ and on constants already fixed. Since $\sigma^2=m/(2a_n\log n)$,
+\begin{equation}\label{eq:sig}
+ c\,\frac n{\log n}\le\sigma^2\le C\frac n{\log n},\qquad \frac{\sigma\sqrt n}n\le\frac C{\sqrt{\log n}} .
+\end{equation}
+
+\subsection{The certificate}
+\begin{lemma}\label{lem:cert}
+Let $x$ be a maximizer of $x\T Ax$ over sign vectors, and $S$ as in~\eqref{eq:S}. Then $Sx=0$.
+\begin{enumerate}
+\item[(i)] If $S\succeq0$, then $\SDP(A)=x\T Ax$. If in addition the kernel of $S$ is spanned by $x$, then $xx\T$ is the only solution of~\eqref{eq:sdp}.
+\item[(ii)] If $S$ is not positive semidefinite, then $D_2>0$.
+\end{enumerate}
+In particular the relaxation is tight if and only if $S\succeq0$, and if and only if $D_r=0$ for one (equivalently, every) $r\ge2$. Also, $zz\T$ is a solution of~\eqref{eq:sdp} if and only if $\diag(h)-A\succeq0$.
+\end{lemma}
+\begin{proof}
+$(Sx)_i=\ell_ix_i-(Ax)_i=0$. For feasible $X$ we have $\tr(AX)=\sum_i\ell_i-\tr(SX)=x\T Ax-\tr(SX)$. If $S\succeq0$ this is at most $x\T Ax$. Equality forces $SX=0$, so the range of $X$ lies in the kernel of $S$; if this is spanned by $x$, then $X=xx\T$.
+
+(ii) Let $w\T Sw<0$. For small $\epsilon>0$ let $X^\epsilon$ be the Gram matrix of the unit vectors $(x_i\sqrt{1-\epsilon^2w_i^2},\,\epsilon w_i)\in\RR^2$. Expanding the square roots,
+\[
+ \tr(AX^\epsilon)-x\T Ax=-\frac{\epsilon^2}2\sum_{i,j}A_{ij}x_ix_j(w_i^2+w_j^2)+\epsilon^2w\T Aw+O(\epsilon^4)=-\epsilon^2w\T Sw+O(\epsilon^4),
+\]
+because $\sum_jA_{ij}x_ix_j=\ell_i$. This is positive for small $\epsilon$. The remaining statements follow, since (i) and (ii) did not use that $x$ is a maximizer: for $x=z=\one$ they say that $\one\one\T$ is a solution if and only if $\diag(h)-A\succeq0$.
+\end{proof}
+
+We prove the inequality stated after \cref{thm:outside}. It is equivalent to $e^{-\lambda e}(e^{\lambda/e}-1)<e^{-1}(1-e^{-\lambda})$. Since $e^{\lambda/e}-1\le(\lambda/e)e^{\lambda/e}$ and $1-e^{-\lambda}\ge\lambda e^{-\lambda}$, it suffices that $e^{\lambda(1/e-e)}<e^{-\lambda}$, which holds because $e-1/e>1$.
+
+\subsection{The maximum-likelihood signs are close to the planted signs}
+Fix from now on a number $b$ with
+\begin{equation}\label{eq:b}
+ \max(1-a,0)<b<\tfrac12 .
+\end{equation}
+\begin{lemma}\label{lem:loc}
+With probability $1-O(n^{-1})$ every maximizer $x$ of $x\T Ax$ over sign vectors with $\one\T x\ge0$ satisfies $k:=\#\{i:x_i\ne1\}\le n^b$.
+\end{lemma}
+\begin{proof}
+Let $x$ be $-1$ on $F$ and $1$ elsewhere, with $\abs F=k\le n/2$. Then
+\[
+ x\T Ax-\one\T A\one=-4\sum_{i\in F,\,j\notin F}(1+\sigma W_{ij}),
+\]
+and this is nonnegative with probability $\Phi(-\sqrt{k(n-k)}/\sigma)\le\exp(-k(n-k)/(2\sigma^2))$. Since $1/(2\sigma^2)=a_n\log n/m\ge a_n\log n/n$, the bound is at most $\exp(-a_nk(1-k/n)\log n)$. Choose $\theta\in(0,1/2)$ and $c>0$ with $a(1-\theta)>1-b+2c$. There are at most $(en/k)^k$ sets of size $k$. For $n^b\le k\le\theta n$ and large $n$ the expected number of sets of size $k$ for which $x\T Ax\ge\one\T A\one$ is at most
+\[
+ \exp\bigl(k[1+(1-b)\log n-a_n(1-\theta)\log n]\bigr)\le n^{-ck}.
+\]
+For $\theta n\le k\le n/2$ it is at most $2^n\exp(-a_n\theta n\log n/2)$. The sum over $k\ge n^b$ is $O(n^{-1})$.
+\end{proof}
+A bound of this kind, with a different error probability, is also contained in \cite[Theorem 3 and Section 4.2]{FC}. We gave the short proof for completeness.
+
+\subsection{Estimates for the noise}
+Put
+\begin{equation}\label{eq:sn}
+ s_n=\lceil n e^{-\frac14\sqrt{\log n}}\rceil,\qquad\delta_n=e^{-\frac1{10}\sqrt{\log n}},\qquad\epsilon_n=(\log n)^{-1/4}.
+\end{equation}
+\begin{lemma}\label{lem:norm}
+With probability $1-O(n^{-1})$ the following hold: $\norm W\le7\sqrt n$; $\max_{i,j}\abs{W_{ij}}\le\sqrt{6\log n}$; and for every nonempty $U\subset\{1,\dots,n\}$ with $\abs U\le s_n$ and complement $U^c$,
+\begin{equation}\label{eq:blocks}
+ \norm{W_{UU}}\le\delta_n\sigma,\qquad\Bigl\lVert\frac1nW_{UU^c}W_{U^cU}-I_U\Bigr\rVert\le\delta_n .
+\end{equation}
+\end{lemma}
+\begin{proof}
+For a unit vector $v$ the variable $v\T Wv=2\sum_{i<j}v_iv_jW_{ij}$ is centred normal with variance at most $2$, so $\PP(\abs{v\T Wv}>t)\le2e^{-t^2/4}$. The unit sphere of $\RR^d$ has a $\frac14$-net with at most $9^d$ points, and for a symmetric $M$ the norm $\norm M$ is at most twice the maximum of $\abs{v\T Mv}$ over such a net. With $t^2=4n\log10$ this gives $\PP(\norm W>2t)\le2(9/10)^n$, and $2t<7\sqrt n$. The bound for the entries is a union bound with $\PP(\abs{W_{ij}}>\sqrt{6\log n})\le n^{-3}$.
+
+Let $q=s_n\log(9en/s_n)$. The first estimate in~\eqref{eq:blocks} is monotone in $U$, so let $\abs U=s_n$. There are at most $(en/s_n)^{s_n}$ such sets, so with $t^2=8q$ the probability that $\norm{W_{UU}}>2t$ for one of them is at most $2e^{q-2q}$, which is $O(n^{-1})$. By~\eqref{eq:sig} and $\frac14>\frac15$ we have $2t\le C\sqrt{n}\,(\log n)^{1/4}e^{-\frac18\sqrt{\log n}}\le\delta_n\sigma$ for large $n$.
+
+For the second estimate fix $U$ and a unit vector $v\in\RR^U$. The coordinates of $W_{U^cU}v$ are independent standard normal variables, and their number is $N=n-\abs U$. For $\delta\le1$ the probability that $\abs{\norm{W_{U^cU}v}^2-N}>\delta N$ is at most $2e^{-N\delta^2/8}$. The number of pairs of a set $U$ with $\abs U\le s_n$ and a point of its net is at most $e^{q}$. Taking $\delta=\delta_n/8$, the failure probability is at most $2\exp(q-cn\delta_n^2)=O(n^{-1})$, since $q\le Cn\sqrt{\log n}\,e^{-\frac14\sqrt{\log n}}$ and $\delta_n^2=e^{-\frac15\sqrt{\log n}}$. Outside this event the norm in~\eqref{eq:blocks} is at most $2(\delta_n/8)+2s_n/n\le\delta_n$ for large $n$.
+\end{proof}
+
+\subsection{The planted fields}
+The variables $\xi_i=\sum_{j\ne i}W_{ij}$ are jointly normal with variance $n-1$ and covariances $1$. So they can be written, on a possibly larger probability space, as $\xi_i=g+\sqrt{n-2}\,Z_i$ with independent standard normal variables $g,Z_1,\dots,Z_n$, and
+\begin{equation}\label{eq:rep}
+ h_i=m+\sigma\bigl(g+\sqrt{n-2}\,Z_i\bigr).
+\end{equation}
+Let
+\begin{equation}\label{eq:I}
+ I_n=\{i:\abs{h_i-m}>\epsilon_nn\}.
+\end{equation}
+\begin{lemma}\label{lem:fields}
+Let $K>0$. The following hold for large $n$.
+\begin{enumerate}
+\item[(i)] $\PP(\abs{I_n}>s_n)\le2e^{-\frac14\sqrt{\log n}}$, and $\{i:\abs{h_i}\le K\sigma^2\}\subset I_n$.
+\item[(ii)] Conditionally on $g$, the variables $h_i/\sigma^2$ are independent with a common law. Uniformly for $\abs g\le\log n$ and $\abs r\le K$, this law has density at most $C_Kp$ at $r$ and gives mass $(1+o(1))pe^r$ to $(-\infty,r]$.
+\item[(iii)] $\PP(\#\{i:\abs{h_i}\le K\sigma^2\}>n^b)\le n^{-c}$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(i) By~\eqref{eq:params}, $\PP(\abs{h_i-m}>\epsilon_nn)\le2\exp(-\epsilon_n^2n^2/(2\sigma^2m))\le2\exp(-\epsilon_n^2a_n\log n)\le2e^{-\frac12\sqrt{\log n}}$ for large $n$. Markov's inequality gives the first claim. If $\abs{h_i}\le K\sigma^2$, then $m-h_i\ge m-Cn/\log n>\epsilon_nn$.
+
+(ii) By~\eqref{eq:rep}, $h_i\le r\sigma^2$ if and only if $Z_i\le-\tau$ with
+\begin{equation}\label{eq:tau}
+ \tau=\frac{u\sqrt m+g-r\sigma}{\sqrt{n-2}}=u-\frac ru+O\Bigl(\frac{1+\abs g}{\sqrt n}\Bigr),
+\end{equation}
+since $\sigma=\sqrt m/u$. Hence $\tau\to\infty$ and $\tau^2-u^2=-2r+o(1)$, and $\Phi(-\tau)/\Phi(-u)\to e^r$ follows from $\Phi(-\tau)\sim\varphi(\tau)/\tau$, where $\varphi$ is the standard normal density. The density of $h_i/\sigma^2$ at $r$ is $(\sigma/\sqrt{n-2})\varphi(\tau)\le C_K\varphi(u)/u\le2C_Kp$.
+
+(iii) The expected number is at most $Cnp+n\PP(\abs g>\log n)$, where $p\le e^{-u^2/2}=n^{-a_n}$. Since $b>1-a$ and $b>0$, Markov's inequality gives the claim.
+\end{proof}
+
+\begin{lemma}\label{lem:poisson}
+Let $H_n=\sum_i\delta_{h_i/\sigma^2}$.
+\begin{enumerate}
+\item[(i)] If $np\to0$, then $\PP(H_n((-\infty,K])>0)\to0$ for every $K$.
+\item[(ii)] If $np\to\lambda\in(0,\infty)$, then for all $r_0<r_1<\dots<r_l$ the numbers $H_n((-\infty,r_0])$, $H_n((r_0,r_1])$, \dots, $H_n((r_{l-1},r_l])$ converge jointly in law to independent Poisson variables with means $\lambda e^{r_0}$, $\lambda(e^{r_1}-e^{r_0})$, \dots, $\lambda(e^{r_l}-e^{r_{l-1}})$.
+\item[(iii)] If $np\to\infty$, then $H_n((-\infty,r])/(np)\to e^r$ in probability for every $r$.
+\end{enumerate}
+The intervals can be taken open or closed at each end.
+\end{lemma}
+\begin{proof}
+Condition on $g$. By \cref{lem:fields}(ii) the numbers in (ii) are multinomial with $n$ trials and probabilities $(1+o(1))pe^{r_0}$ and $(1+o(1))p(e^{r_j}-e^{r_{j-1}})$, and the usual Poisson limit holds for every fixed value of $g$. Integrate over $g$. In (iii) the conditional law of $H_n((-\infty,r])$ is binomial with mean $(1+o(1))npe^r\to\infty$, and Chebyshev's inequality applies. Part (i) is Markov's inequality. The conditional laws have no atoms.
+\end{proof}
+
+If $u^2=2\log n-\log\log n+c+o(1)$, then $p\sim\varphi(u)/u$ gives $np\to e^{-c/2}/(2\sqrt\pi)$, and conversely, since $np$ is monotone in $u$. If $1/2<a<1$, then $np=n^{1-a+o(1)}\to\infty$.
+
+\subsection{The good event}\label{sec:good}
+Let $\mathcal G_n$ be the event that the maximizer $x$ with $\one\T x\ge0$ is unique, that the conclusions of \cref{lem:loc,lem:norm} hold, that $\abs{I_n}\le s_n$, and that $\#\{i:\abs{h_i}\le4\sigma^2\}\le n^b$. By the lemmas above
+\begin{equation}\label{eq:PG}
+ \PP(\mathcal G_n^c)\le Ce^{-\frac14\sqrt{\log n}} .
+\end{equation}
+\begin{lemma}\label{lem:gauge}
+There is $c_0>0$ such that on $\mathcal G_n$, for large $n$,
+\[
+ \max_i\bigl|\ell_i-\abs{h_i}\bigr|\le n^{-c_0}\sigma^2,\qquad\norm{xx\T-J}\le n^{-c_0}\sigma^2,\qquad n^b\max_{i,j}\abs{A_{ij}}\le n^{-c_0}\sigma^2,
+\]
+and $x_i=\sgn(h_i)$ for every $i$ with $\abs{h_i}>n^{-c_0}\sigma^2$.
+\end{lemma}
+\begin{proof}
+On $\mathcal G_n$ we have $\max\abs{A_{ij}}\le1+\sigma\sqrt{6\log n}\le C\sqrt n$, and $n^{b+1/2}\le n^{-c}\sigma^2$ because $b<1/2$. Since $\ell_i\ge0$, $\ell_i=\abs{(Ax)_i}$. The vectors $x$ and $\one$ differ in $k\le n^b$ places, so $\abs{(Ax)_i-h_i}\le2k\max\abs{A_{ij}}\le Cn^{b+1/2}$. This gives the first and the last claim, because $x_i(Ax)_i\ge0$ and $(Ax)_i\ne0$ if $\abs{h_i}$ exceeds this bound. Finally $\norm{xx\T-J}\le(\norm x+\norm\one)\norm{x-\one}=4\sqrt{kn}\le4n^{(1+b)/2}$.
+\end{proof}
+The condition $a>1/2$ enters the proofs of \cref{thm:spec,thm:window,thm:outside,thm:excess,thm:solution} only through the requirement $b<1/2$ in \cref{lem:gauge}.
+
+\section{The low spectrum of the certificate}\label{sec:spec}
+
+\begin{lemma}\label{lem:schur}
+Let $K>0$. There is a constant $C_K$ such that with $\kappa_n=C_K\epsilon_n$ the following holds on $\mathcal G_n$ for large $n$. Let $y\in\RR^n$ satisfy $\abs{y_i-n}\le2\epsilon_nn$ for all $i\notin I_n$, let $\Theta$ be a diagonal matrix with diagonal entries $\pm1$, and let $t\in[-K,K]$. Then the number of eigenvalues of $\diag(y)-\sigma\Theta W\Theta$ that are smaller than $t\sigma^2$ is at least $\#\{i\in I_n:y_i<(1+t-\kappa_n)\sigma^2\}$ and at most $\#\{i\in I_n:y_i<(1+t+\kappa_n)\sigma^2\}$.
+\end{lemma}
+\begin{proof}
+Conjugation by $\Theta$ does not change the spectrum, so let $\Theta=I$. Write $I=I_n$ and $B=I^c$. If $I$ is empty the bound~\eqref{eq:E} below shows that there is no eigenvalue smaller than $t\sigma^2$. Let $M=\diag(y)-\sigma W-t\sigma^2$. Then $M_{BB}=n(1+\Delta)$ with
+\begin{equation}\label{eq:E}
+ \norm\Delta\le2\epsilon_n+\frac{7\sigma\sqrt n}n+\frac{K\sigma^2}n\le C\epsilon_n
+\end{equation}
+by~\eqref{eq:sig}. So $M_{BB}$ is positive definite, and by the inertia formula for Schur complements the number of negative eigenvalues of $M$ equals that of
+\[
+ Q=\diag(y_I)-t\sigma^2-\sigma W_{II}-\frac{\sigma^2}nW_{IB}(1+\Delta)^{-1}W_{BI}.
+\]
+By~\eqref{eq:blocks}, $\norm{\sigma W_{II}}\le\delta_n\sigma^2$, $\norm{\frac1nW_{IB}W_{BI}-1}\le\delta_n$ and $\frac1n\norm{W_{IB}((1+\Delta)^{-1}-1)W_{BI}}\le(1+\delta_n)2\norm\Delta$. Hence $\norm{Q-(\diag(y_I)-(1+t)\sigma^2)}\le C\epsilon_n\sigma^2$, and Weyl's inequality gives the claim.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:spec}]
+Since $Sx=0$, the matrix $S+xx\T$ has the eigenvalue $n$ on $x$ and agrees with $S$ on $x^\perp$. For large $n$ and $\abs t\le K$ we have $t\sigma^2<n$, so $N_S(t)$ is the number of eigenvalues of
+\[
+ S+xx\T=\diag(\ell)+I-\sigma W+(xx\T-J)
+\]
+that are smaller than $t\sigma^2$. On $\mathcal G_n$ this matrix differs from $\diag(\abs{h_1},\dots,\abs{h_n})-\sigma W$ by at most $3n^{-c_0}\sigma^2$ in norm, by \cref{lem:gauge}. Apply Weyl's inequality and \cref{lem:schur} with $y_i=\abs{h_i}$, which is allowed since $h_i>0$ and $\abs{h_i-n}\le\epsilon_nn+1$ for $i\notin I_n$. Sites with $\abs{h_i}<(K+2)\sigma^2$ belong to $I_n$ by \cref{lem:fields}(i). This proves the first claim after a change of $\kappa_n$. For $z=\one$ in place of $x$ we have $\diag(h)-A+J=\diag(h)+I-\sigma W$, and the same argument applies with $y=h$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:window}]
+(i) Let $t_1<\dots<t_l$ be real numbers. By \cref{thm:spec}, with high probability $N_S(t_j)$ lies between $\#\{i:\abs{h_i}<(1+t_j\mp\kappa_n)\sigma^2\}$ for each $j$. By \cref{lem:poisson}(ii) the expected number of points of the limit in a small neighbourhood of $\pm(1+t_j)$ is small, so with high probability both bounds agree with $\#\{i:\abs{h_i}<(1+t_j)\sigma^2\}$. By \cref{lem:gauge}, $x_i=\sgn(h_i)$ for all $i$ unless some $\abs{h_i}\le n^{-c_0}\sigma^2$, and the probability of this tends to $0$. Hence $(N_S(t_1),\dots,N_S(t_l),\#\{i:x_i\ne1\})$ has the same limit as the corresponding numbers for $H_n$, which by \cref{lem:poisson}(ii) is given by the points $\abs r-1$, $r\in\Pi$, and by $\#\{r\in\Pi:r<0\}$. The points $\abs r-1$ are almost surely distinct and larger than $-1$, and convergence of the counting functions at all fixed thresholds is convergence in law of the point processes on $(-\infty,K]$. The image of $\lambda e^r\,dr$ under $r\mapsto t=\abs r-1$ has density $\lambda(e^{t+1}+e^{-t-1})$ for $t>-1$.
+
+(ii) The number of negative eigenvalues is $N_S(0)$, with limit $\#(\Pi\cap(-1,1))$, a Poisson variable with mean $\lambda\int_{-1}^1e^r\,dr=\lambda(e-1/e)$. By \cref{lem:cert} the relaxation is tight if and only if $N_S(0)=0$. Jointly, the event that the relaxation is tight and $x=\one$ has the limiting probability that $\Pi$ has no point in $(-\infty,0)\cup(-1,1)=(-\infty,1)$, which is $e^{-\lambda e}$, and $\PP(x=\one)\to e^{-\lambda}$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:outside}]
+(i) By \cref{lem:poisson}(i), with high probability $h_i>2\sigma^2$ for all $i$. Then $x=\one$ by \cref{lem:gauge}, and $N_S(t)=0$ for some $t>0$ by \cref{thm:spec}, so $S$ is positive definite on $x^\perp$. Use \cref{lem:cert}(i).
+
+(ii) By \cref{lem:poisson}(iii), $\#\{i:\abs{h_i}<r\sigma^2\}/(np)\to e^r-e^{-r}$ in probability for every $r>0$. \Cref{thm:spec} with $t=0$ gives $N_S(0)/(np)\to e-1/e$. In particular $N_S(0)>0$ with high probability, and \cref{lem:cert}(ii) applies.
+\end{proof}
+
+\begin{remark}\label{rem:cloap}
+We compare~\eqref{eq:planted} with~\cite{CLOAP}. The matrix $\diag(h)-A$ equals $n+\sigma(\diag(W\one)-W)$ on $\one^\perp$, so $zz\T$ is a solution if and only if the largest eigenvalue of the Laplacian matrix $\mathcal L=\diag(-W\one)+W$ is at most $n/\sigma$. By \cite[Theorem 1.2]{CLOAP}, $\sqrt{2\log n}\,(\lambda_1(\mathcal L)/\sqrt n-b_n)$ converges to a standard Gumbel variable, where $b_n=\sqrt{2\log n}-(\log\log n+\log4\pi-2)/(2\sqrt{2\log n})$. If $u^2=2\log n-\log\log n+c+o(1)$, then $\sqrt{2\log n}\,(\sqrt n/\sigma-b_n)\to(c+\log4\pi-2)/2$. So the probability tends to $\exp(-e\cdot e^{-c/2}/(2\sqrt\pi))=e^{-e\lambda}$. The factor $e$ comes from the number $2$ in $b_n$, which is absent for the largest diagonal entry of $\mathcal L$ and which corresponds to the shift by $\sigma^2$ in \cref{thm:spec}.
+\end{remark}
+
+\section{The value and the solutions of the relaxation}\label{sec:value}
+
+In this section we work in the coordinates in which $x$ becomes $\one$. Let
+\begin{equation}\label{eq:C}
+ C=\diag(x)A\diag(x)=xx\T-I+\sigma G,\qquad G=\diag(x)W\diag(x),
+\end{equation}
+so that $C\one=\ell$ and $\one\T C\one=x\T Ax$. (Here $C$ is a matrix; constants are written $C'$ in this section.) If $X$ is feasible for~\eqref{eq:sdp}, so is $\diag(x)X\diag(x)$, and $\tr(AX)=\tr(C\diag(x)X\diag(x))$.
+
+\subsection{The upper bound}
+For \cref{thm:solution} we need the bound for slightly perturbed matrices. For $i_0\in\{1,\dots,n\}$ and $\theta\in[-1,1]$ let
+\begin{equation}\label{eq:Cth}
+ C^\theta=C+\theta\sigma^2E,\qquad E=\frac{e_{i_0}\one\T+\one e_{i_0}\T}{2n},\qquad\ell^\theta=C^\theta\one=\ell+\theta\sigma^2\Bigl(\frac{e_{i_0}}2+\frac{\one}{2n}\Bigr).
+\end{equation}
+Then $\norm E\le n^{-1/2}$, the entries of $E$ are at most $1/n$, and
+\begin{equation}\label{eq:EX}
+ \tr(EX)=\frac1n\sum_jX_{i_0j}\quad\text{for symmetric }X,\qquad\one\T E\one=1 .
+\end{equation}
+
+\begin{proposition}\label{prop:dual}
+There are $\zeta_n\to0$ such that on $\mathcal G_n$, for large $n$, for all $i_0$ and all $\theta\in[-1,1]$,
+\[
+ \SDP(C^\theta)\le\one\T C^\theta\one+\sigma^2\sum_{k=1}^n\Bigl(1-\frac{\ell_k^\theta}{\sigma^2}\Bigr)_+^2+\zeta_n\sigma^2\,\#\{k:\abs{h_k}<2\sigma^2\}.
+\]
+\end{proposition}
+\begin{proof}
+If $y\in\RR^n$ and $\diag(y)-C^\theta\succeq0$, then $\tr(C^\theta X)\le\sum_ky_k$ for every feasible $X$. We construct such a $y$. Let $\eta=\eta_n\in(0,\frac14)$ tend to $0$ slowly; it is chosen below. Put $R=(1+\eta)\sigma^2$ and
+\begin{equation}\label{eq:q}
+ T=\{k:\ell_k^\theta<R\},\qquad q_k=\begin{cases}\ell_k^\theta/R&(k\in T)\\1&(k\notin T)\end{cases},\qquad y_k=\begin{cases}R&(k\in T)\\(C^\theta q)_k&(k\notin T).\end{cases}
+\end{equation}
+Since $\ell_k^\theta\ge-\sigma^2$ and $\ell^\theta_k\ge\ell_k-\frac23\sigma^2$, we have $0\le1-q_k\le2$, and $T\subset\{k:\abs{h_k}<2\sigma^2\}$ by \cref{lem:gauge}, for large $n$. So $T\subset I_n$ and $\abs T\le n^b$. If $T$ is empty, then $q=\one$ and $y=\ell^\theta$.
+
+\emph{The sum of $y$.} For $k\notin T$ we have $y_k=\ell_k^\theta-\sum_{j\in T}C_{kj}^\theta(1-q_j)$. Therefore
+\begin{align*}
+ \sum_ky_k-\one\T C^\theta\one&=\sum_{k\in T}(R-\ell_k^\theta)-\sum_{j\in T}(1-q_j)\Bigl(\ell_j^\theta-\sum_{k\in T}C_{kj}^\theta\Bigr)\\
+ &=R\sum_{j\in T}(1-q_j)^2+\sum_{j,k\in T}C_{kj}^\theta(1-q_j),
+\end{align*}
+because $R-\ell_j^\theta-(1-q_j)\ell_j^\theta=R(1-q_j)^2$. By~\eqref{eq:blocks} the block of $C^\theta$ on $T$ has norm at most
+\begin{equation}\label{eq:block}
+ \norm{C^\theta_{TT}}\le\abs T+1+\delta_n\sigma^2+\sigma^2n^{-1/2}\le2\delta_n\sigma^2 .
+\end{equation}
+So the last sum is at most $2\delta_n\sigma^2\cdot\sqrt{\abs T}\cdot2\sqrt{\abs T}=4\delta_n\sigma^2\abs T$.
+
+\emph{Positivity.} Let $P=\diag(y)-C^\theta$. By~\eqref{eq:q}, $(Pq)_k=0$ for $k\notin T$, and for $k\in T$
+\[
+ (Pq)_k=\ell_k^\theta-(C^\theta q)_k=\sum_{j\in T}C^\theta_{kj}(1-q_j)=:\rho_k .
+\]
+Set $\rho_k=0$ for $k\notin T$. By~\eqref{eq:block}, $\norm\rho\le4\delta_n\sigma^2\sqrt{\abs T}$. Let $w\perp q$. Then
+\[
+ w\T Pw=w\T(\diag(y)-\sigma G)w+\norm w^2-(x\T w)^2-\theta\sigma^2w\T Ew .
+\]
+Here $(x\T w)^2=((x-q)\T w)^2\le(2\norm{x-\one}^2+2\norm{\one-q}^2)\norm w^2\le16n^b\norm w^2$. We apply \cref{lem:schur} to $\diag(y)-\sigma G$ with $t=\eta/2$. For $k\notin T$,
+\[
+ \abs{y_k-\ell_k^\theta}\le2\abs T\max_{j}\abs{C_{kj}^\theta}\le2n^b\bigl(\max\abs{A_{ij}}+\sigma^2/n\bigr)\le3n^{-c_0}\sigma^2
+\]
+by \cref{lem:gauge}. So $\abs{y_k-n}\le2\epsilon_nn$ for $k\notin I_n$, and $y_k\ge R-3n^{-c_0}\sigma^2$ for all $k\in I_n$. If $\eta\ge4\kappa_n+12n^{-c_0}$, then no $k\in I_n$ has $y_k<(1+\eta/2+\kappa_n)\sigma^2$, and all eigenvalues of $\diag(y)-\sigma G$ are at least $\eta\sigma^2/2$. If also $\eta\ge\delta_n^{1/2}$, it follows that $w\T Pw\ge\frac\eta4\sigma^2\norm w^2$ for large $n$. For $v=\alpha q+w$ with $\alpha\in\RR$ and $w\perp q$ we get
+\begin{align*}
+ v\T Pv&=\alpha^2q\T\rho+2\alpha\rho\T w+w\T Pw\ge-\alpha^2\Bigl(\sqrt{\abs T}\,\norm\rho+\frac{4\norm\rho^2}{\eta\sigma^2}\Bigr)\\
+ &\ge-\alpha^2\sigma^2\abs T\Bigl(4\delta_n+\frac{64\delta_n^2}\eta\Bigr),
+\end{align*}
+where $\abs{q_k}\le1$ was used. Since $\norm v^2\ge\alpha^2(n-\abs T)\ge\alpha^2n/2$, the matrix $P+\beta I$ is positive semidefinite for $\beta=2\sigma^2\abs T(4\delta_n+64\delta_n^2/\eta)/n$.
+
+\emph{Conclusion.} The vector $y+\beta\one$ is admissible, and
+\[
+ \SDP(C^\theta)\le\one\T C^\theta\one+\sum_{k\in T}\frac{(R-\ell_k^\theta)^2}R+\sigma^2\abs T\Bigl(12\delta_n+\frac{128\delta_n^2}\eta\Bigr).
+\]
+Take $\eta=4\kappa_n+12n^{-c_0}+\delta_n^{1/2}$. The function $R\mapsto(R-\ell)_+^2/R$ has a derivative bounded by $C'$ for $R\in[\sigma^2,2\sigma^2]$ and $\ell\ge-\sigma^2$, so $R$ may be replaced by $\sigma^2$ at a cost of $C'\eta\sigma^2$ for each $k\in T$.
+\end{proof}
+
+\subsection{The lower bound}
+\begin{proposition}\label{prop:primal}
+There are $\zeta_n\to0$ such that on $\mathcal G_n$, for large $n$,
+\[
+ D_2\ge\sum_{k=1}^n\Bigl(1-\frac{\ell_k}{\sigma^2}\Bigr)_+^2-\zeta_n\,\#\{k:\abs{h_k}<2\sigma^2\}.
+\]
+\end{proposition}
+\begin{proof}
+Let $T=\{k:\ell_k<\sigma^2\}$, $I=I_n$ and $B=I^c$. Then $T\subset I$ and $\abs T\le n^b$. If $T$ is empty the claim is $D_2\ge0$. For $k\in T$ put $\tau_k=\ell_k/\sigma^2\in[0,1)$ and $w_k=\sqrt{1-\tau_k^2}$. Define $w_B=\frac\sigma nG_{BT}w_T$. Its entries satisfy
+\begin{equation}\label{eq:winf}
+ \max_{j\in B}\abs{w_j}\le\frac\sigma n\abs T\sqrt{6\log n}\le C'n^{b-1/2}=:\omega_n\to0 .
+\end{equation}
+Consider the unit vectors in $\RR^2$
+\[
+ v_k=(\tau_k,w_k)\ (k\in T),\qquad v_j=\bigl(\sqrt{1-w_j^2},\,w_j\bigr)\ (j\in B),\qquad v_i=(1,0)\ (i\in I\setminus T).
+\]
+Let $d_i=v_i-(1,0)$ and let $d^1,d^2\in\RR^n$ be the vectors of first and second coordinates. The matrix $\diag(\ell)-C$ annihilates $\one$, so for $X_{ij}=\ip{v_i,v_j}$
+\begin{equation}\label{eq:gain}
+ \tr(CX)-\one\T C\one=-\sum_i(\ell_i+1)\norm{d_i}^2+\sum_{\nu=1}^2(x\T d^\nu)^2+\sigma\sum_{\nu=1}^2(d^\nu)\T Gd^\nu .
+\end{equation}
+We drop the squares $(x\T d^\nu)^2\ge0$ and estimate the other terms.
+
+For $k\in T$ we have $\norm{d_k}^2=2(1-\tau_k)$. For $j\in B$ we have $\norm{d_j}^2=2(1-\sqrt{1-w_j^2})\le(1+\omega_n)w_j^2$ and $\abs{d_j^1}\le w_j^2\le\omega_n\abs{w_j}$, and $\ell_j\le(1+2\epsilon_n)n$. By~\eqref{eq:blocks} applied to $I$, and restriction to $T\subset I$,
+\begin{equation}\label{eq:wB}
+ n\norm{w_B}^2=\frac{\sigma^2}n\norm{G_{BT}w_T}^2=\sigma^2(1+O(\delta_n))\norm{w_T}^2,\qquad\norm{w_T}^2\le\abs T .
+\end{equation}
+The last sum in~\eqref{eq:gain} splits into the block on $T$, the block on $B$ and the cross terms. The first two are in absolute value at most
+\begin{align*}
+ \sigma\norm{W_{TT}}\sum_{k\in T}\norm{d_k}^2&\le2\delta_n\sigma^2\abs T,\\
+ 7\sigma\sqrt n\,(1+\omega_n)\norm{w_B}^2&=o(1)\,n\norm{w_B}^2=o(1)\sigma^2\abs T .
+\end{align*}
+The cross terms of the first coordinates are at most
+\[
+ 2\sigma\norm{W_{BT}}\,\omega_n\norm{w_B}\sqrt{\abs T}\le C'\omega_n\sigma\sqrt n\cdot\sigma n^{-1/2}\abs T=o(1)\sigma^2\abs T .
+\]
+The cross terms of the second coordinates are $2\sigma w_B\T G_{BT}w_T=2n\norm{w_B}^2$. Together,
+\begin{align*}
+ \tr(CX)-\one\T C\one&\ge-2\sum_{k\in T}\ell_k(1-\tau_k)-(1+o(1))n\norm{w_B}^2+2n\norm{w_B}^2-o(1)\sigma^2\abs T\\
+ &=\sigma^2\sum_{k\in T}\bigl[(1-\tau_k^2)-2\tau_k(1-\tau_k)\bigr]-o(1)\sigma^2\abs T,
+\end{align*}
+where~\eqref{eq:wB} was used, and the terms $-\norm{d_k}^2$ for $k\in T$ were absorbed. The bracket is $(1-\tau_k)^2$. All $o(1)$ terms are bounded by deterministic sequences. Since $T\subset\{k:\abs{h_k}<2\sigma^2\}$ for large $n$, the claim follows.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:excess}]
+By \cref{prop:dual} with $\theta=0$ and \cref{prop:primal}, on $\mathcal G_n$ the numbers $D_2\le D_r\le D_n$ all differ from $\sum_k(1-\ell_k/\sigma^2)_+^2$ by at most $\zeta_n\#\{k:\abs{h_k}<2\sigma^2\}$. By \cref{lem:gauge} replacing $\ell_k$ by $\abs{h_k}$ changes the sum by at most $2n^{-c_0}\#\{k:\abs{h_k}<2\sigma^2\}$. This proves the first claim.
+
+Let $\psi(r)=(1-\abs r)_+^2$, a continuous function with support $[-1,1]$. In case (i) $\#\{k:\abs{h_k}<2\sigma^2\}$ is tight and $\sum_k\psi(h_k/\sigma^2)\to\sum_{r\in\Pi}\psi(r)$ in law by \cref{lem:poisson}(ii). The limit vanishes if and only if $\Pi$ has no point in $(-1,1)$. Its mean is
+\[
+ \lambda\int_{-1}^1(1-\abs r)^2e^r\,dr=2\lambda\int_0^1(1-r)^2\cosh r\,dr=4\lambda\int_0^1(1-r)\sinh r\,dr=4\lambda(\sinh1-1).
+\]
+In case (ii) approximate $\psi$ uniformly by step functions; \cref{lem:poisson}(iii) gives $\sum_k\psi(h_k/\sigma^2)/(np)\to\int\psi e^r\,dr=4(\sinh1-1)$ in probability, and $\#\{k:\abs{h_k}<2\sigma^2\}/(np)$ is bounded in probability.
+\end{proof}
+
+\subsection{The solutions in the critical window}
+\begin{proof}[Proof of \cref{thm:solution}]
+We work in the coordinates of~\eqref{eq:C}. So let $X$ attain one of the maxima in~\eqref{eq:Dr} with $C$ in place of $A$, and put $\bar X_i=\frac1n\sum_jX_{ij}\in[-1,1]$. Write $r_k=\ell_k/\sigma^2$ and $\psi_+(r)=(1-r)_+^2$. The number of $k$ with $\abs{h_k}<2\sigma^2$ is tight. So there is a deterministic sequence $\xi_n\to0$, $\xi_n\ge n^{-1/2}$, such that with high probability the error terms in \cref{prop:dual,prop:primal}, divided by $\sigma^2$, are at most $\xi_n$, and $\#\{k:\abs{h_k}<2\sigma^2\}\le n\xi_n$.
+
+By \cref{prop:primal}, $\tr(CX)\ge\one\T C\one+\sigma^2\sum_k\psi_+(r_k)-\xi_n\sigma^2$. Fix $i$, use~\eqref{eq:Cth} with $i_0=i$, and let $r_k^\theta=\ell_k^\theta/\sigma^2$. By~\eqref{eq:EX} and \cref{prop:dual},
+\[
+ \tr(CX)+\theta\sigma^2\bar X_i=\tr(C^\theta X)\le\one\T C\one+\theta\sigma^2+\sigma^2\sum_k\psi_+(r_k^\theta)+\xi_n\sigma^2 .
+\]
+Subtracting,
+\[
+ \theta(\bar X_i-1)\le\sum_k\bigl(\psi_+(r_k^\theta)-\psi_+(r_k)\bigr)+2\xi_n .
+\]
+The function $\psi_+$ is continuously differentiable with $\psi_+'(r)=-2(1-r)_+$, and $\psi_+'$ has Lipschitz constant $2$. For $k\ne i$ we have $\abs{r_k^\theta-r_k}\le1/(2n)$, and the terms with $k\ne i$ contribute at most $C'\xi_n$ in total. For $k=i$ the increment of $r_i$ is $\frac\theta2+\frac\theta{2n}$, so the term is at most $-\theta(1-r_i)_++C'(\theta^2+n^{-1})$. Since $1-(1-r_i)_+=\min(r_i,1)$, we get for all $\theta\in[-1,1]$
+\[
+ \theta\bigl(\bar X_i-\min(r_i,1)\bigr)\le C'(\theta^2+\xi_n).
+\]
+With $\theta=\pm\sqrt{\xi_n}$ this yields $\abs{\bar X_i-\min(r_i,1)}\le2C'\sqrt{\xi_n}$, with the same high-probability event for all $i$ and all $X$. By \cref{lem:gauge}, $r_i$ may be replaced by $\abs{h_i}/\sigma^2$. This is the first claim.
+
+Now let $\mu$ be the largest eigenvalue of $X$ and $f$ an eigenvector with $\norm f^2=n$ and $\one\T f\ge0$. The first claim gives $\one\T X\one/n=\sum_i\bar X_i\ge n(1-\upsilon_n)$ with some deterministic $\upsilon_n\to0$, with high probability. As $\tr X=n$, it follows that $\mu\ge n(1-\upsilon_n)$, that the other eigenvalues are at most $n\upsilon_n$, so that $\mu$ is simple, and with $\gamma=\one\T f/n$ that $1-\upsilon_n\le\gamma^2+\upsilon_n$. Hence $\norm{f-\one}^2=2n(1-\gamma)\le4n\upsilon_n$. The rows of $X$ have norm at most $\sqrt n$, so
+\[
+ f_i=\frac1\mu\sum_jX_{ij}f_j=\frac n\mu\bar X_i+O\Bigl(\frac{\sqrt n\,\norm{f-\one}}\mu\Bigr)=\bar X_i+o(1)
+\]
+uniformly in $i$. By \cref{lem:poisson}(ii) for every $\epsilon>0$ there is $\epsilon'>0$ such that $\min_i\abs{h_i}\ge\epsilon'\sigma^2$ with probability at least $1-\epsilon$ for large $n$. On this event, and with high probability, all $f_i$ are positive. In the original coordinates the eigenvector is $\diag(x)f$, and its signs are those of $x$.
+\end{proof}
+
+\section{Corrections in the critical window}\label{sec:finite}
+
+In this section $c_1\le np\le c_2$. Then $u^2=2\log n-\log\log n+O(1)$ and $a_n\to1$. An error probability is called \emph{small} if it is $O(u^{-6})$; by~\eqref{eq:PG} the event $\mathcal G_n^c$ has small probability, and so does every event of probability $O(n^{-c})$. The error bounds need very large $n$: $e^{-\frac14\sqrt{\log n}}$ is below $(\log n)^{-3}$ only when $\log n$ is larger than about $1.3\cdot10^4$. So the theorem does not explain how well $e^{-m_n}$ agrees with the simulations in \cref{sec:num}. Let
+\begin{equation}\label{eq:Y}
+ Y=\frac{\diag(W\one)-W}{\sqrt n}.
+\end{equation}
+
+\begin{lemma}\label{lem:moments}
+$\EE\tr Y^l=0$ for odd $l$. Moreover
+\[
+ \frac1n\EE\tr Y^2=\frac{2m}n,\qquad\frac1n\EE\tr Y^4=\frac{9m^2+15m}{n^2},
+\]
+and for every $l\ge1$
+\[
+ \frac1n\EE\tr Y^{2l}\le C_l,\qquad\Var\Bigl(\frac1n\tr Y^l\Bigr)\le\frac{C_l}n .
+\]
+\end{lemma}
+\begin{proof}
+The odd moments vanish because $W$ and $-W$ have the same law. Let $D=\diag(W\one)$ and $\xi=W\one$. Since $W$ has zero diagonal, $\tr(DW)=\tr(D^3W)=0$, and
+\[
+ \tr(D-W)^2=\tr D^2+\tr W^2,\qquad\tr(D-W)^4=\tr D^4+4\tr D^2W^2+2\tr DWDW-4\tr DW^3+\tr W^4 .
+\]
+We have $\EE\xi_i^2=m$ and $\EE(W^2)_{ii}=m$, which gives the second moment. Further $\EE\xi_i^4=3m^2$; $\EE\xi_i^2\sum_jW_{ij}^2=m(3+(m-1))=m^2+2m$; $\EE\xi_i\xi_jW_{ij}^2=\EE W_{ij}^4=3$ for $i\ne j$, so $\EE\tr DWDW=3nm$; $\EE\tr DW^3=0$, since in $\xi_iW_{ij}W_{jk}W_{ki}$ the entry $W_{jk}$ occurs once; and $\EE\tr W^4=n(2m^2+m)$, since closed walks $i,j,k,l$ contribute $m(3+(m-1))$ for $k=i$ and $m(m-1)$ for $k\ne i$, $l=j$. The sum is $n(3m^2+4m^2+8m+6m+2m^2+m)=n(9m^2+15m)$.
+
+By the triangle inequality in the space of random matrices with norm $(\EE\frac1n\tr\abs{M}^{2l})^{1/2l}$, the $2l$-th moment is bounded in terms of $\EE(\xi_1/\sqrt n)^{2l}\le C_l$ and $\EE(\norm W/\sqrt n)^{2l}\le C_l$; the second bound follows from $\PP(\norm W>2t)\le2\cdot9^ne^{-t^2/4}$.
+
+For the variance we use the Gaussian Poincar\'e inequality $\Var F\le\EE\sum_{i<j}(\partial F/\partial W_{ij})^2$. For $F=\frac1n\tr Y^l$ and $Q=Y^{l-1}$,
+\[
+ \frac{\partial F}{\partial W_{ij}}=\frac l{n^{3/2}}\bigl(Q_{ii}+Q_{jj}-2Q_{ij}\bigr),\qquad\sum_{i<j}\Bigl(\frac{\partial F}{\partial W_{ij}}\Bigr)^2\le\frac{C_l}{n^3}\Bigl(n\sum_iQ_{ii}^2+\sum_{i,j}Q_{ij}^2\Bigr)\le\frac{C_l}{n^2}\tr Y^{2l-2},
+\]
+and the expectation of the right side is $O(1/n)$.
+\end{proof}
+
+Let $\chi:\RR\to(0,4]$ be the function with $\chi(v)=1/v$ for $v\ge\frac12$, $\chi(v)=4-4v$ for $0\le v\le\frac12$ and $\chi(v)=4$ for $v\le0$. It is nonincreasing and has Lipschitz constant $4$.
+
+\begin{lemma}\label{lem:trace}
+Let $L=\frac1n(\diag(h)-\sigma W)$. Except on an event of probability $O(n^{-1/2})$,
+\[
+ \frac1n\tr\chi(L)=1+\frac2{u^2}+\frac9{u^4}+O(u^{-6}).
+\]
+\end{lemma}
+\begin{proof}
+For all real $w$ we have $\abs{\chi(1+w)-\sum_{l=0}^5(-w)^l}\le Cw^6$: for $w\ge-\frac12$ the difference is $w^6/(1+w)$, and for $w<-\frac12$ both terms are bounded by $C\abs w^5\le2Cw^6$. Since $h=m+\sigma W\one$ and $\sigma/\sqrt n=u^{-1}\sqrt{m/n}$,
+\[
+ L=\frac mn+\frac1u\sqrt{\frac mn}\,Y,\qquad\norm{L-(1+Y/u)}\le\frac1n+\frac{\norm Y}{un}\le\frac Cn,
+\]
+where $\norm Y\le C\sqrt{\log n}$ except on an event of probability $O(n^{-1})$, by \cref{lem:norm} and a union bound for $\xi_i/\sqrt n$. As $\chi$ is Lipschitz, $\frac1n\tr\chi(L)=\frac1n\tr\chi(1+Y/u)+O(1/n)$. By \cref{lem:moments} and Chebyshev's inequality, $\abs{\frac1n\tr Y^l-\frac1n\EE\tr Y^l}\le n^{-1/4}$ for $l\le6$ except on an event of probability $O(n^{-1/2})$. Hence
+\[
+ \frac1n\tr\chi(1+Y/u)=\sum_{l=0}^5\frac{(-1)^l}{u^l}\cdot\frac1n\tr Y^l+O(u^{-6})=1+\frac2{u^2}+\frac9{u^4}+O(u^{-6}).\qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:finite}]
+\emph{Step 1: elimination down to the weak sites.} Let $T=\{i:\abs{h_i}\le3\sigma^2\}$. Conditionally on $g$, with $\abs g\le\log n$, $\abs T$ is binomial with bounded mean, so $\abs T\le\log n$ except with small probability. As in the proof of \cref{thm:spec}, the number $N_S(0)$ lies between the numbers of eigenvalues of $\diag(\abs h)-\sigma W$ smaller than $t\sigma^2$, for $t=-3n^{-c_0}$ and $t=3n^{-c_0}$. Fix one of these two values of $t$ and let $M=\diag(\abs h)-\sigma W-t\sigma^2$. Apply \cref{lem:schur} to the vector $y$ with $y_i=\abs{h_i}$ for $i\notin T$ and $y_i=n$ for $i\in T$. It shows that $\diag(y)-\sigma W\ge\frac74\sigma^2$, so the principal submatrix satisfies $M_{T^cT^c}\ge\frac32\sigma^2$. Let $\mathcal K=(M_{T^cT^c})^{-1}$. The number of negative eigenvalues of $M$ equals that of
+\begin{equation}\label{eq:QT}
+ Q_T=\diag(\abs{h_i}:i\in T)-t\sigma^2-\sigma W_{TT}-\sigma^2W_{TT^c}\mathcal KW_{T^cT}.
+\end{equation}
+
+\emph{Step 2: independence.} The matrix $\mathcal K$ depends on the rows $W_{i\cdot}$ with $i\in T$ through $h$. For a set $J$ with one or two elements and $j\notin J$ let $h_j^{J}=h_j-\sigma\sum_{k\in J}W_{jk}$, and
+\[
+ T^J=\{j\notin J:\abs{h^J_j}\le3\sigma^2\},\qquad\mathcal K^J=\bigl((\diag(\abs{h^J})-\sigma W-t\sigma^2)_{VV}\bigr)^{-1},\quad V=(J\cup T^J)^c ,
+\]
+where $\mathcal K^J$ is defined if the matrix is at least $\sigma^2$. The set $T^J$ and the matrix $\mathcal K^J$ are functions of the entries $W_{ij}$ with $i,j\notin J$, and are therefore independent of the rows $W_{k\cdot}$ restricted to $J^c$, $k\in J$. On $\mathcal G_n$ we have $\abs{h_j-h_j^J}\le C\sqrt n$. The expected number of $j$ with $\bigl|\abs{h_j}-3\sigma^2\bigr|\le C\sqrt n$ is at most $C\sqrt n/\sigma^2$ by \cref{lem:fields}(ii). Hence, except with small probability, $T^J=T\setminus J$ for all $J\subset T$ with $\abs J\le2$. Then $V=T^c$, the matrices defining $\mathcal K$ and $\mathcal K^J$ differ by a diagonal matrix with entries $O(\sqrt n)$, $\mathcal K^J$ is defined, and
+\[
+ \norm{\mathcal K-\mathcal K^J}\le\norm{\mathcal K}\,\norm{\mathcal K^J}\,C\sqrt n\le C\sqrt n\,\sigma^{-4}.
+\]
+The rows of $W$ have squared norm at most $2n$ on $\mathcal G_n$, by~\eqref{eq:blocks} applied to one-element sets. So for $i,k\in T$ and $J=\{i,k\}$
+\begin{equation}\label{eq:loo}
+ \sigma^2(W_{TT^c}\mathcal KW_{T^cT})_{ik}=\sigma^2W_{iV}\mathcal K^JW_{Vk}+O(\sqrt n\,\log n).
+\end{equation}
+
+\emph{Step 3: concentration.} Let $J=\{i,k\}$, where $i=k$ is allowed. Conditionally on $(W_{jl})_{j,l\notin J}$ the vectors $W_{Vi}$ and $W_{Vk}$ are standard Gaussian vectors, equal if $i=k$ and independent otherwise. The usual tail bounds for Gaussian quadratic forms (diagonalize $\mathcal K^J$, and use polarization if $i\ne k$) give
+\[
+ \bigl|W_{iV}\mathcal K^JW_{Vk}-\one_{i=k}\tr\mathcal K^J\bigr|\le C\bigl(\norm{\mathcal K^J}_F\log n+\norm{\mathcal K^J}\log^2n\bigr)
+\]
+with conditional probability at least $1-Ce^{-\log^2n}$, where $\norm\cdot_F$ is the Frobenius norm. By a union bound this holds for all sets $J$ for which $\mathcal K^J$ is defined, except with small probability. As $\norm{\mathcal K^J}\le\sigma^{-2}$ and $\norm{\mathcal K^J}_F\le\sqrt n\,\sigma^{-2}$, the right side is $O(\sigma^{-2}\sqrt n\log^2n)$.
+
+\emph{Step 4: the trace.} Let $i\in T$, $J=\{i\}$, and let $\nu_1,\nu_2,\dots$ be the eigenvalues of $\frac1n(\mathcal K^J)^{-1}$. We claim that, except with small probability, for all $i\in T$
+\begin{equation}\label{eq:trace}
+ \sigma^2\tr\mathcal K^J=\frac{\sigma^2}n\sum_j\frac1{\nu_j}=\sigma^2\Bigl(1+\frac2{u^2}+\frac9{u^4}+O(u^{-6})\Bigr)=\sigma^2(s+O(u^{-6})).
+\end{equation}
+We compare the sum with $\frac{\sigma^2}n\tr\chi(L)$. First, $\nu_j\ge\sigma^2/n$. Since $\sigma\norm W/n\to0$, Weyl's inequality shows that at most $\#\{j:\abs{h_j}<0.7n\}$ of the $\nu_j$ are below $\frac12$. The expected number of such $j$ is at most $n\Phi(-(0.3+o(1))u)\le n^{0.92}$, so this number is at most $n^{0.95}$ except with small probability. Replacing $1/\nu_j$ by $\chi(\nu_j)$ therefore changes~\eqref{eq:trace} by at most $\frac{\sigma^2}n\cdot n^{0.95}\cdot\frac n{\sigma^2}=n^{0.95}$. Second, one passes from $L$ to $\frac1n(\mathcal K^J)^{-1}$ in three steps: the entries $h_j<0$ of the diagonal are replaced by $\abs{h_j}$, the rows and columns in $T$ are deleted, and a diagonal matrix with entries $O((\sqrt n+n^{-c_0}\sigma^2)/n)$ is added. The number of $j$ with $h_j<0$ is binomial with bounded mean, conditionally on $g$, and is at most $\log n$ except with small probability. A perturbation of rank $r$ and the deletion of $r$ rows and columns change the number of eigenvalues below any given level by at most $r$, hence they change $\tr\chi$ by at most $8r$. The last step changes $\tr\chi$ by at most $4n$ times the norm of the added matrix. Altogether the three steps change $\frac1n\tr\chi$ by at most $n^{-c}$. Now~\eqref{eq:trace} follows from \cref{lem:trace}.
+
+\emph{Step 5: conclusion for the count.} By \eqref{eq:QT}, \eqref{eq:loo}, Step 3 and~\eqref{eq:trace}, the matrix $Q_T$ differs from $\diag(\abs{h_i}-s\sigma^2:i\in T)$ by a diagonal matrix with entries $O(u^{-6}\sigma^2)$, which includes the term $t\sigma^2$, and a matrix with at most $\log^2n$ entries, each $O(\sqrt n\log^2n)$. Its norm is $O(u^{-6}\sigma^2)$. So there is a constant $C$ such that, except with small probability,
+\[
+ \#\{i:\abs{h_i}<(s-Cu^{-6})\sigma^2\}\le N_S(0)\le\#\{i:\abs{h_i}<(s+Cu^{-6})\sigma^2\}.
+\]
+By \cref{lem:fields}(ii) the expected number of $i$ with $\bigl|\abs{h_i}/\sigma^2-s\bigr|\le Cu^{-6}$ is $O(u^{-6})$. Hence $N_S(0)$ equals $\#\{i:\abs{h_i}<s\sigma^2\}$ except with small probability.
+
+Conditionally on $g$ the last number is binomial with $n$ trials and a success probability $p_g$. By~\eqref{eq:tau} with $r=\pm s$, and since $\varphi(\tau)\le Cu\,p$ near $u$, $\abs{np_g-m_n}\le C(1+\abs g)u\,n^{-1/2}$ for $\abs g\le\log n$. The total variation distance between the binomial law and $\Poi(np_g)$ is at most $np_g^2$, and between $\Poi(\mu_1)$ and $\Poi(\mu_2)$ at most $\abs{\mu_1-\mu_2}$. Integrating over $g$ proves the claim about the law of $N_S(0)$, and \cref{lem:cert} gives~\eqref{eq:finite}. For the planted signs the same proof applies with $h$ in place of $\abs h$ and $T=\{i:h_i\le3\sigma^2\}$; no signs have to be changed in Step 4.
+
+\emph{Step 6: expansion.} For $r$ in a bounded set, $\Phi(-v)=\frac{\varphi(v)}v(1-v^{-2}+O(v^{-4}))$ gives
+\[
+ \frac{\Phi(-u+r/u)}{\Phi(-u)}=e^{r-r^2/(2u^2)}\Bigl(1+\frac r{u^2}+O(u^{-4})\Bigr)=e^r\Bigl(1+\frac{r-r^2/2}{u^2}+O(u^{-4})\Bigr).
+\]
+For $r=s=1+2u^{-2}+O(u^{-4})$ this is $e(1+\frac5{2u^2})+O(u^{-4})$, and for $r=-s$ it is $e^{-1}(1-\frac7{2u^2})+O(u^{-4})$. The difference is $e-e^{-1}+(5e+7/e)/(2u^2)+O(u^{-4})$, which gives~\eqref{eq:first}.
+\end{proof}
+
+\section{Triangle inequalities}\label{sec:tri}
+
+We first give a deterministic criterion. Let $C$ be a real symmetric $n\times n$ matrix with zero diagonal and $\ell=C\one$. Let $I\subset\{1,\dots,n\}$ be a proper subset, possibly empty, $B=I^c$, $m_B=\abs B$, and
+\begin{equation}\label{eq:pj}
+ c_j=\sum_{i\in I}\abs{C_{ij}}\ (j\in B),\qquad\varrho=\sum_{i,k\in I}(-C_{ik})_+,\qquad\pi_j=2c_j+\frac1{m_B}\Bigl(2\sum_{k\in B}c_k+\varrho\Bigr).
+\end{equation}
+\begin{proposition}\label{prop:tricert}
+Suppose that
+\begin{enumerate}
+\item[(a)] $I$ can be ordered as $i_1,i_2,\dots$ such that $\ell_{i_j}>2\sum_{l<j}(C_{i_ji_l})_+$ for every $j$;
+\item[(b)] $w\T(\diag(\ell_j-\pi_j:j\in B)-C_{BB})w>0$ for every nonzero $w\in\RR^B$ with $\one\T w=0$.
+\end{enumerate}
+Then $\one\one\T$ is the unique maximizer of $\tr(CX)$ over positive semidefinite $X$ with unit diagonal that satisfy~\eqref{eq:tri}.
+\end{proposition}
+\begin{proof}
+Let $X$ be feasible, $X_{ij}=\ip{v_i,v_j}$ with unit vectors $v_i$. Put $v=\frac1{m_B}\sum_{j\in B}v_j$, $d_i=v_i-v$, $r_i=\norm{d_i}^2$ and $V=1-\norm v^2$. Then $\sum_{j\in B}d_j=0$ and $V=\frac1{m_B}\sum_{j\in B}r_j$. Since $\diag(\ell)-C$ annihilates $\one$,
+\begin{equation}\label{eq:trigain}
+ \tr(CX)-\one\T C\one=-\sum_i\ell_ir_i+\sum_{i,j}C_{ij}\ip{d_i,d_j}.
+\end{equation}
+
+\emph{Pairs with an index in $B$.} The inequalities~\eqref{eq:tri} give $\abs{\ip{v_i,v_j-v_k}}\le1-\ip{v_j,v_k}$ for all $i,j,k$; this also holds if indices coincide. Average over $k\in B$ to get $\abs{\ip{v_i,v_j-v}}\le1-\ip{v_j,v}$, and then over $i\in B$ to get $\abs{\ip{v,v_j-v}}\le1-\ip{v_j,v}$. So for $j\in B$ and every $i$
+\[
+ \abs{\ip{d_i,d_j}}\le2(1-\ip{v_j,v})=r_j+V .
+\]
+
+\emph{Pairs in $I$.} Let $i\ne k$ be in $I$ and $j\in B$. By~\eqref{eq:tri},
+\[
+ 0\le\ip{v_i-v_j,v_k-v_j}=1+X_{ik}-X_{ij}-X_{jk}\le2-2X_{ij}=\norm{v_i-v_j}^2 ,
+\]
+and the same with $i$ and $k$ exchanged. The average over $j\in B$ of the inner product is $\ip{d_i,d_k}+V$, and that of $\norm{v_i-v_j}^2$ is $r_i+V$. Hence $-V\le\ip{d_i,d_k}\le\min(r_i,r_k)$.
+
+\emph{Summation.} By these bounds the pairs with one index in $I$ and one in $B$ contribute at most $2\sum_{j\in B}c_j(r_j+V)$ to the last sum in~\eqref{eq:trigain}, and the pairs in $I$ at most $\sum_{i,k\in I}(C_{ik})_+\min(r_i,r_k)+\varrho V$. By (a), for every nonempty $F\subset I$,
+\[
+ \sum_{i\in F}\ell_i>\sum_{i,k\in F}(C_{ik})_+ ,
+\]
+because each unordered pair on the right is counted twice and can be charged to its later element. Apply this to $F=\{i\in I:r_i>t\}$ and integrate over $t\ge0$. We get $\sum_{i\in I}\ell_ir_i\ge\sum_{i,k\in I}(C_{ik})_+\min(r_i,r_k)$, with strict inequality unless $r_i=0$ for all $i\in I$. Since $V=\frac1{m_B}\sum_{j\in B}r_j$, the remaining terms add up to
+\[
+ -\sum_{j\in B}(\ell_j-\pi_j)r_j+\sum_{j,k\in B}C_{jk}\ip{d_j,d_k}.
+\]
+The coordinates of the vectors $d_j$, $j\in B$, form vectors in $\RR^B$ with sum $0$. By (b) the expression is negative unless $r_j=0$ for all $j\in B$. So~\eqref{eq:trigain} is negative unless all $v_i$ are equal, that is, $X=\one\one\T$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:tri}]
+Let $C=\diag(x)A\diag(x)$ as in~\eqref{eq:C}; the constraints~\eqref{eq:tri} are invariant under this change of coordinates. We verify (a) and (b) for $I=\{i:\ell_i\le\delta n\}$ with a small constant $\delta$.
+
+We quote what we need from~\cite{Sh}. There, constants $\frac12<a_0<\min(a,1)$ and $1-a_0<b_0<b_1<\frac12$, $0<\gamma<a_0-\frac12$ and $M_0=C_0\sqrt n$ are fixed, with $\max_{i,j}\abs{A_{ij}}\le M_0$ with high probability. By the proof of \cite[Theorem 1.1]{Sh}, with high probability $x$ is the vector $y_t$ of \cite[Section 4]{Sh} for $t=L_0$, where $y_0=\one$ and $y_{t+1}=\sgn(Ay_t)$. By \cite[Lemmas 4.1 and 4.2]{Sh}, with high probability
+\begin{equation}\label{eq:small}
+ \#\{i:\abs{(Ax)_i}\le3M_0j\}\le jn^{-\gamma}\qquad\text{for all integers }1\le j\le n^{b_1}.
+\end{equation}
+
+Choose $\delta>0$ with $1-a(1-2\delta)^2<b_0$. If $\ell_i\le\delta n$, then $\abs{h_i}\le2\delta n$ on $\mathcal G_n$. The probability of $h_i\le2\delta n$ is at most $\exp(-(1-2\delta+o(1))^2u^2/2)=n^{-a(1-2\delta)^2+o(1)}$. By Markov's inequality $\abs I\le n^{b_0}$ with high probability.
+
+(a) Order $I$ by increasing $\ell_i$ and let $i_j$ be the $j$-th element, $j\le n^{b_0}$. If $\ell_{i_j}\le3M_0j$, then at least $j$ sites satisfy $\abs{(Ax)_i}\le3M_0j$, which contradicts~\eqref{eq:small}. So $\ell_{i_j}>3M_0j>2(j-1)M_0\ge2\sum_{l<j}(C_{i_ji_l})_+$.
+
+(b) We have $c_j\le\abs IM_0$ and $\varrho\le\abs I^2M_0$, so $\max_j\pi_j\le C'n^{b_0+1/2}=o(n)$. For $j\in B$ we have $\ell_j>\delta n$. If $w\in\RR^B$ and $\one\T w=0$, then with $x_B$ the restriction of $x$ to $B$
+\[
+ w\T C_{BB}w=(x_B\T w)^2-\norm w^2+\sigma w\T G_{BB}w\le\bigl(\norm{x-\one}^2+7\sigma\sqrt n\bigr)\norm w^2=o(n)\norm w^2 .
+\]
+So the form in (b) is at least $(\delta-o(1))n\norm w^2$.
+\end{proof}
+
+The two conditions hold with a margin. In (a) the difference of the two sides is at least $M_0$, and the form in (b) is at least $\frac12\delta n\norm w^2$. With these margins the proof of \cref{prop:tricert} shows that, for large $n$ and with high probability, every $X_{ij}=\ip{v_i,v_j}$ that satisfies the constraints of~\eqref{eq:sdp} and~\eqref{eq:tri} exactly satisfies
+\[
+ \tr(CX)\le\one\T C\one-M_0\sum_{i=1}^n\norm{v_i-v}^2 .
+\]
+If $\tr(CX)$ is within $M_0/16$ of the maximum, then $\norm{v_i-v}\le\frac14$ for all $i$ and $X_{ij}=1-\frac12\norm{v_i-v_j}^2\ge\frac78$ for all $i,j$. In the original coordinates the signs of the first row of such a matrix are those of $x$ or of $-x$.
+
+\section{Numerical comparison}\label{sec:num}
+
+We compared the results with simulations for $\lambda=0.5$. For each $n$ we solved $n\Phi(-u)=\lambda$ for $u$, drew independent matrices~\eqref{eq:model}, computed a sign vector $x$ by local search from several starts, and counted the negative eigenvalues of $S$ on $x^\perp$. By \cref{lem:cert} this decides tightness without a semidefinite solver. If there is no negative eigenvalue, then $x$ is certified as a maximizer; otherwise that $x$ is a maximizer relies on the local search. The results are in \cref{tab:tight}, and \cref{fig:tight} shows the approximation $e^{-m_n}$ over a larger range of $n$.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+ & $n=200$ & $n=400$ & $n=800$\\
+\midrule
+matrices & 667 & 189 & 94\\
+relaxation tight, fraction & 0.093 & 0.159 & 0.181\\
+\quad 95\% interval & $[0.073,0.117]$ & $[0.114,0.218]$ & $[0.116,0.271]$\\
+\quad $e^{-m_n}$ from~\eqref{eq:finite} & 0.135 & 0.158 & 0.177\\
+\quad limit in \cref{thm:window} & 0.309 & 0.309 & 0.309\\
+negative eigenvalues of $S$, mean & 2.26 & 2.04 & 1.89\\
+\quad $m_n$ from~\eqref{eq:s} & 2.00 & 1.84 & 1.73\\
+\quad limit $\lambda(e-1/e)$ & 1.18 & 1.18 & 1.18\\
+$x=z$, fraction (limit $0.607$) & 0.604 & 0.593 & 0.628\\
+\addlinespace
+tight if and only if no $\abs{h_i}<\sigma^2$ & 0.798 & 0.841 & 0.798\\
+tight if and only if no $\abs{h_i}<s\sigma^2$ & 0.916 & 0.963 & 0.926\\
+\addlinespace
+excess $D_n$, mean & 1.82 & 1.39 & \\
+\quad $\sum_i(1-\ell_i/\sigma^2)_+^2$, mean & 0.35 & 0.36 & \\
+\bottomrule
+\end{tabular}
+\caption{Simulations with $np=0.5$. The two rows ``tight if and only if'' give the fraction of matrices for which the stated criterion was correct; $s$ is defined in~\eqref{eq:s}. The limit of the mean excess is $4\lambda(\sinh1-1)=0.350$.}\label{tab:tight}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.8\textwidth,height=0.42\textwidth,xmode=log,xmin=80,xmax=1e12,ymin=0,ymax=0.34,
+ xlabel={$n$},ylabel={probability of tightness},ytick={0,0.1,0.2,0.3},yticklabel style={/pgf/number format/fixed},
+ legend style={at={(0.98,0.04)},anchor=south east,draw=none,font=\small},legend cell align=left]
+\addplot[black,dashed,domain=80:1e12,samples=2] {0.3088};
+\addlegendentry{limit $e^{-\lambda(e-1/e)}$}
+\addplot[black,thick] coordinates {(100,0.1060)(200,0.1352)(400,0.1584)(800,0.1768)(3000,0.2026)(1e4,0.2191)(1e5,0.2401)(1e6,0.2533)(1e8,0.2689)(1e10,0.2778)(1e12,0.2834)};
+\addlegendentry{$e^{-m_n}$}
+\addplot[only marks,mark=*,mark size=1.6pt,error bars/.cd,y dir=both,y explicit]
+ coordinates {(200,0.093) += (0,0.024) -= (0,0.020) (400,0.159) += (0,0.059) -= (0,0.045) (800,0.181) += (0,0.090) -= (0,0.065)};
+\addlegendentry{simulation}
+\end{axis}
+\end{tikzpicture}
+\caption{The probability that the relaxation is tight for $np=0.5$: the limit in \cref{thm:window}, the approximation~\eqref{eq:finite}, and the observed fractions of \cref{tab:tight} with the 95\% intervals.}\label{fig:tight}
+\end{figure}
+
+At these sizes the limit law itself is a poor approximation: the observed fractions are between $0.3$ and $0.6$ times the limit. At $n=200$ the fraction is also below $e^{-m_n}$; at $n=400$ and $n=800$ it agrees with $e^{-m_n}$ within the sampling error. The threshold $s\sigma^2$ of \cref{thm:finite} predicts tightness correctly for more than $90\%$ of the matrices. By~\eqref{eq:finite} the probability is still $0.283$ at $n=10^{12}$, against the limit $0.309$.
+
+For $n=200$ and $n=400$ we also computed the value of~\eqref{eq:sdp}, by block coordinate ascent over unit vectors in $\RR^4$ and a dual upper bound; the two bounds differed by at most $0.00999\,\sigma^2$ for $n=200$ and $0.00987\,\sigma^2$ for $n=400$. The mean excess is $5.2$ times its limit for $n=200$ and $4.0$ times for $n=400$. It decreases with $n$ and is positively correlated with $\sum_i(1-\ell_i/\sigma^2)_+^2$ (correlation $0.70$ and $0.81$), but these sizes do not confirm the limit in \cref{thm:excess} numerically. We have no explicit correction for the excess, and none for the row averages in \cref{thm:solution}, which were not simulated.
+
+\section*{Open problems}
+\begin{enumerate}
+\item \emph{The rank of the solution.} In the window $np\to\lambda$, what is the limiting law of the rank of the solution of~\eqref{eq:sdp}? By \cref{thm:excess} matrices of rank two attain the value up to $o(\sigma^2)$, but the proof does not see terms of smaller order. For two weak sites $i,k$ with transverse parts $w_i,w_k$ the first such term is $2\sigma x_ix_kW_{ik}\ip{w_i,w_k}$, of order $\sigma$. If nothing else matters, the transverse parts solve a semidefinite program of size $\#(\Pi\cap(-1,1))$ with independent Gaussian couplings, whose solution has rank larger than one with positive probability when there are at least three sites. A proof needs the bounds in \cref{prop:dual,prop:primal} with error $o(\sigma)$ in place of $o(\sigma^2)$, while \cref{lem:schur} has relative error $(\log n)^{-1/4}$.
+\item \emph{Lower signal.} For $0<a\le1/2$, is the number of negative eigenvalues of $S$ still $(e-1/e+o(1))np$? Is the relaxation with the triangle inequalities tight for some $a<1/2$? The proofs stop at \cref{lem:gauge}. For $a<1/2$ the bound $n^{b+1/2}$ for $\abs{\ell_i-\abs{h_i}}$ exceeds $\sigma^2$, so the stabilities cannot be compared one by one with the planted fields, and in \cref{thm:tri} the ordering condition fails because~\eqref{eq:small} is not available.
+\item \emph{Rounding outside the window.} If $np\to\infty$, does the leading eigenvector of the solution of~\eqref{eq:sdp} still round to $\pm x$ for $1/2<a<1$, or how many signs differ? The proof of \cref{thm:solution} compares total values. The error in \cref{prop:dual} is $\zeta_n\sigma^2np$, which is much larger than the contribution $O(\sigma^2)$ of a single site, and for $np\to\infty$ there are sites with $\ell_i=o(\sigma^2)$, where $\frac1n\sum_jx_ix_jX_{ij}$ should be close to $0$.
+\item \emph{Other noise.} Do \cref{thm:window,thm:excess,thm:finite} hold for noise with independent sub-Gaussian entries, for example when each relative sign is observed with a random flip? For the planted signs the Poisson limit is proved in~\cite{CLO}. The estimates of \cref{lem:norm} have sub-Gaussian versions. The Gaussian law is used in \eqref{eq:rep}, which makes the fields conditionally independent, and in Steps 2 and 3 of \cref{sec:finite}. For discrete noise the maximizer need not be unique, and the raw maximizer of $x\T Ax$ and the maximum-likelihood signs agree only for symmetric flips.
+\item \emph{Phases.} For phase synchronization with complex Gaussian noise normalized by $\EE\abs{W_{ij}}^2=1$, is the relaxation tight with high probability when $n/\sigma^2\ge(1+\epsilon)\log n$, and not tight when $n/\sigma^2\le(1-\epsilon)\log n$? The elimination of all sites but one again lowers $\ell_i$ by about $\sigma^2$, and the expected number of $i$ with $\abs{h_i}<\sigma^2$ is of order $\sigma^2e^{-n/\sigma^2}$, which suggests this threshold; the known sufficient condition has $9\log n$~\cite[Theorem 1.1]{Zhang}. The argument here fails at \cref{lem:gauge}: every coordinate of the maximum-likelihood phases differs from the planted one, by an amount of order $\sigma/\sqrt n$, so the comparison of $\ell_i$ with $\abs{h_i}$ needs a bound for the correlation of these errors with the $i$-th row of the noise.
+\end{enumerate}
+
+\section*{Acknowledgments and funding}
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation program (grant agreement
+No.~101041711). It was also supported by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Convex Nexus Capital, by the
+Israel Science Foundation (grant number 2258/19 and ISF Grant 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through
+its education credits program (credit 530550103).
+
+\section*{Code and data}
+The program for \cref{sec:num} and its output are distributed with the source of this paper: the directory \texttt{code} has the Python program, and \texttt{data} has one row for each simulated matrix, the averages in \cref{tab:tight} and the values of $e^{-m_n}$ in \cref{fig:tight}. Math Brain, the shared memory in which the AI systems record and look up claims and proofs, is at \url{https://github.com/yspennstate/math-brain-public}.
+
+\section*{Declaration of competing interest}
+The author holds equity in Convex Nexus Capital and has a management role there. Convex Nexus Capital is included in the funding declaration above.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+This work is part of the author's research project on AI systems proving mathematical problems. The question of tightness for synchronization problems is due to Bandeira, Khoo and Singer~\cite{BKS} and Bandeira, Boumal and Singer~\cite{BBS}. The limit~\eqref{eq:planted} for the planted signs is due to Campbell, Luh, O'Rourke, Arenas-Velilla and P\'erez-Abreu~\cite{CLOAP}.
+In December 2026 Codex (OpenAI) found the proofs of \cref{thm:spec,thm:window,thm:outside,thm:tri}, of \cref{thm:excess} for $np\to\lambda$, and of expansions that include \cref{thm:finite}. Claude Opus 5.6 (Anthropic) checked these proofs and wrote the paper. It added the direct proof of \cref{lem:loc}, the dual solution in \cref{prop:dual}, which replaces an argument with primal estimates, the case $np\to\infty$ of \cref{thm:excess}, \cref{thm:solution}, the proof of \cref{thm:finite} by deleting one or two rows, and the program for \cref{sec:num}.
+A separate instance of Claude, which was given only the paper, the program and the data, derived the proofs again and found no false step. It also reproduced the averages in \cref{tab:tight} from the data. After this reading references, numerical statements in \cref{sec:num} and symbols were corrected, and the remark on part (i) of \cref{thm:outside} and the estimate for approximate solutions at the end of \cref{sec:tri} were added. A second separate instance of Claude Fable 5.2 (Anthropic) read these two additions and found no false step; it pointed out that the estimate needs a matrix that satisfies the constraints exactly, which is now said. No mathematician has read the proofs. These checks are not peer review or formal verification.
+The author directed the work and is responsible for the content of the paper and for decisions concerning its dissemination.
+
+{\small
+\begin{thebibliography}{99}
+\bibitem{ABH} E. Abbe, A. S. Bandeira and G. Hall, \emph{Exact recovery in the stochastic block model}, IEEE Trans. Inform. Theory 62 (2016), no. 1, 471--487. \url{https://doi.org/10.1109/TIT.2015.2490670}
+\bibitem{BanNotes} A. S. Bandeira, \emph{Ten lectures and forty-two open problems in the mathematics of data science}, lecture notes, version of October 10, 2016. \url{https://people.math.ethz.ch/~abandeira/TenLecturesFortyTwoProblems.pdf}
+\bibitem{Ban} A. S. Bandeira, \emph{Random Laplacian matrices and convex relaxations}, Found. Comput. Math. 18 (2018), no. 2, 345--379. \url{https://doi.org/10.1007/s10208-016-9341-9}; numbering as in arXiv:1504.03987v2
+\bibitem{BBS} A. S. Bandeira, N. Boumal and A. Singer, \emph{Tightness of the maximum likelihood semidefinite relaxation for angular synchronization}, Math. Program. 163 (2017), no. 1--2, 145--167. \url{https://doi.org/10.1007/s10107-016-1059-6}; numbering as in arXiv:1411.3272v2
+\bibitem{BKS} A. S. Bandeira, Y. Khoo and A. Singer, \emph{Open problem: Tightness of maximum likelihood semidefinite relaxations}, Proc. 27th Conference on Learning Theory, Proc. Mach. Learn. Res. 35 (2014), 1265--1267. \url{https://proceedings.mlr.press/v35/bandeira14.html}
+\bibitem{BDJ} W. Bryc, A. Dembo and T. Jiang, \emph{Spectral measure of large random Hankel, Markov and Toeplitz matrices}, Ann. Probab. 34 (2006), no. 1, 1--38. \url{https://doi.org/10.1214/009117905000000495}
+\bibitem{CLOAP} A. Campbell, K. Luh, S. O'Rourke, S. Arenas-Velilla and V. P\'erez-Abreu, \emph{Extreme eigenvalues of Laplacian random matrices with Gaussian entries}, Electron. J. Probab. 30 (2025), paper no. 104. \url{https://doi.org/10.1214/25-EJP1366}; numbering as in arXiv:2211.17175v2
+\bibitem{CLO} A. Campbell, K. Luh and S. O'Rourke, \emph{Universality for the extreme eigenvalues of Laplacian random matrices}, preprint, 2026. arXiv:2610.09076
+\bibitem{FC} Y. Fei and Y. Chen, \emph{Achieving the Bayes error rate in synchronization and block models by SDP, robustly}, IEEE Trans. Inform. Theory 66 (2020), no. 6, 3929--3953. \url{https://doi.org/10.1109/TIT.2020.2966438}; numbering as in arXiv:1904.09635v1
+\bibitem{GZ} C. Gao and A. Y. Zhang, \emph{SDP achieves exact minimax optimality in phase synchronization}, IEEE Trans. Inform. Theory 68 (2022), no. 8, 5374--5390. \url{https://doi.org/10.1109/TIT.2022.3167603}; numbering as in arXiv:2101.02347v4
+\bibitem{GW} M. X. Goemans and D. P. Williamson, \emph{Improved approximation algorithms for maximum cut and satisfiability problems using semidefinite programming}, J. ACM 42 (1995), no. 6, 1115--1145. \url{https://doi.org/10.1145/227683.227684}
+\bibitem{Ling} S. Ling, \emph{Improved performance guarantees for orthogonal group synchronization via generalized power method}, SIAM J. Optim. 32 (2022), no. 2, 1018--1048. \url{https://doi.org/10.1137/20M1389571}; numbering as in arXiv:2012.00470v3
+\bibitem{RRW} F. Rendl, G. Rinaldi and A. Wiegele, \emph{Solving Max-Cut to optimality by intersecting semidefinite and polyhedral relaxations}, Math. Program. 121 (2010), no. 2, 307--335. \url{https://doi.org/10.1007/s10107-008-0235-8}
+\bibitem{Sh} Y. Shmalo, \emph{Binary projected power iteration finds the maximum-likelihood signs in Gaussian $\mathbb Z_2$ synchronization}, preprint, 2026. \url{https://github.com/yspennstate/binary-power-iteration-z2-synchronization}
+\bibitem{Zhang} A. Y. Zhang, \emph{Tightness of SDP and Burer--Monteiro factorization for phase synchronization in high-noise regime}, preprint, 2025. arXiv:2510.01522v1
+\bibitem{ZB} Y. Zhong and N. Boumal, \emph{Near-optimal bounds for phase synchronization}, SIAM J. Optim. 28 (2018), no. 2, 989--1016. \url{https://doi.org/10.1137/17M1122025}
+\end{thebibliography}}
+
+\clearpage
+\section*{Notation}
+\noindent
+\begin{tabular}{@{}p{0.17\textwidth}p{0.46\textwidth}>{\raggedright\arraybackslash}p{0.13\textwidth}>{\raggedright\arraybackslash}p{0.16\textwidth}@{}}
+\toprule
+Symbol & Meaning & Section & Definition\\
+\midrule
+$z$, $W$, $\sigma$, $A$ & planted signs; noise; noise level; observation & \cref{sec:intro} & \eqref{eq:model}\\
+$x$ & maximum-likelihood signs with $z\T x\ge0$ & \cref{sec:intro} & p.~\pageref{eq:sdp}\\
+$\SDP(A)$ & value of the semidefinite relaxation & \cref{sec:intro} & \eqref{eq:sdp}\\
+$m$, $u$, $p$, $a_n$ & $n-1$; $\sqrt m/\sigma$; $\Phi(-u)$; $u^2/(2\log n)$ & \cref{sec:intro} & \eqref{eq:params}\\
+$a$ & limit of $a_n$, larger than $1/2$ & \cref{sec:results} & \eqref{eq:range}\\
+$h_i$, $\ell_i$ & planted fields; stabilities & \cref{sec:results} & \eqref{eq:fields}\\
+$S$, $N_S(t)$ & $\diag(\ell)-A$; number of its eigenvalues on $x^\perp$ below $t\sigma^2$ & \cref{sec:results} & \eqref{eq:S}\\
+$\Pi$, $\lambda$ & Poisson process with intensity $\lambda e^r\,dr$; limit of $np$ & \cref{sec:results} & Thm.~\ref{thm:window}\\
+$D_r$ & excess at rank $r$, divided by $\sigma^2$ & \cref{sec:results} & \eqref{eq:Dr}\\
+$f$ & leading eigenvector of a solution $X$ & \cref{sec:results} & Thm.~\ref{thm:solution}\\
+$s$, $m_n$ & corrected threshold and mean & \cref{sec:results} & \eqref{eq:s}\\
+$\vartheta_i$ & arbitrary signs in the triangle inequalities & \cref{sec:results} & \eqref{eq:tri}\\
+$J$, $\one$ & all-ones matrix and vector & \cref{sec:prelim} & p.~\pageref{sec:prelim}\\
+$b$ & exponent with $\max(1-a,0)<b<\frac12$ & \cref{sec:prelim} & \eqref{eq:b}\\
+$k$ & number of planted errors of $x$ & \cref{sec:prelim} & Lem.~\ref{lem:loc}\\
+$s_n$, $\delta_n$, $\epsilon_n$ & size bound; two small error levels & \cref{sec:prelim} & \eqref{eq:sn}\\
+$g$, $Z_i$ & common and individual part of the fields & \cref{sec:prelim} & \eqref{eq:rep}\\
+$I_n$ & sites with $\abs{h_i-m}>\epsilon_nn$ & \cref{sec:prelim} & \eqref{eq:I}\\
+$\mathcal G_n$, $c_0$ & good event; exponent of the comparison error & \cref{sec:good} & Lem.~\ref{lem:gauge}\\
+$\kappa_n$ & error in the count of eigenvalues & \cref{sec:spec} & Lem.~\ref{lem:schur}\\
+$\Delta$ & relative error of the eliminated block & \cref{sec:spec} & \eqref{eq:E}\\
+$\mathcal L$ & Laplacian matrix of $W$, not normalized & \cref{sec:spec} & Rem.~\ref{rem:cloap}\\
+$C$, $G$ & $A$ and $W$ in the coordinates of $x$ ($C$ is a constant in \cref{sec:prelim,sec:spec,sec:finite}) & \cref{sec:value} & \eqref{eq:C}\\
+$C^\theta$, $E$, $\ell^\theta$ & perturbed matrix and its row sums & \cref{sec:value} & \eqref{eq:Cth}\\
+$T$, $q$, $y$, $R$ & weak sites and dual solution & \cref{sec:value} & \eqref{eq:q}\\
+$\omega_n$ & bound for the response of the other sites & \cref{sec:value} & \eqref{eq:winf}\\
+$d_i$ & $v_i-(1,0)$ for the unit vectors $v_i$ of the primal solution & \cref{sec:value} & Prop.~\ref{prop:primal}\\
+$Y$ & normalized Laplacian matrix of $W$ & \cref{sec:finite} & \eqref{eq:Y}\\
+$\chi$, $L$ & cut-off inverse; $\frac1n(\diag(h)-\sigma W)$ & \cref{sec:finite} & Lem.~\ref{lem:trace}\\
+$T$ & sites with $\abs{h_i}\le3\sigma^2$ & \cref{sec:finite} & \eqref{eq:QT}\\
+$\mathcal K$, $\mathcal K^J$ & inverse bulk block; version without the rows in $J$ & \cref{sec:finite} & \eqref{eq:QT}, \eqref{eq:loo}\\
+$C$ & any symmetric matrix with zero diagonal, in the triangle criterion & \cref{sec:tri} & \eqref{eq:pj}\\
+$c_j$, $\varrho$, $\pi_j$ & quantities in the triangle criterion & \cref{sec:tri} & \eqref{eq:pj}\\
+$v$, $d_i$, $r_i$, $V$ & mean of the $v_j$; $v_i-v$; $\norm{d_i}^2$; $1-\norm v^2$ & \cref{sec:tri} & Prop.~\ref{prop:tricert}\\
+\bottomrule
+\end{tabular}
+
+\end{document}

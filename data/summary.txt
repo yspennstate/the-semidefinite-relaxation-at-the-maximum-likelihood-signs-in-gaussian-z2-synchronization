@@ -1,0 +1,11 @@
+n=200 lambda=0.5 draws=667 tight=62 frac=0.093 [0.073,0.117] mean_neg=2.256
+  x=plant 0.604  tight and x=plant 0.088  tight equals (no |h|<sigma^2) 0.798  tight equals (no |h|<s sigma^2) 0.916  counts equal 0.571
+  formula s=1: mean 1.269 P 0.281; s=1+2/u^2+9/u^4: mean 2.001 P 0.135; limit P 0.309
+  excess/sigma^2: mean lower 1.8203 upper 1.8227 max width 1.0e-02; sum (1-l)^2 mean 0.3542; sum (s-l)^2/s mean 0.7446; correlations 0.697 0.782
+n=400 lambda=0.5 draws=189 tight=30 frac=0.159 [0.114,0.218] mean_neg=2.037
+  x=plant 0.593  tight and x=plant 0.148  tight equals (no |h|<sigma^2) 0.841  tight equals (no |h|<s sigma^2) 0.963  counts equal 0.672
+  formula s=1: mean 1.259 P 0.284; s=1+2/u^2+9/u^4: mean 1.843 P 0.158; limit P 0.309
+  excess/sigma^2: mean lower 1.3927 upper 1.3949 max width 9.9e-03; sum (1-l)^2 mean 0.3596; sum (s-l)^2/s mean 0.6570; correlations 0.811 0.868
+n=800 lambda=0.5 draws=94 tight=17 frac=0.181 [0.116,0.271] mean_neg=1.894
+  x=plant 0.628  tight and x=plant 0.160  tight equals (no |h|<sigma^2) 0.798  tight equals (no |h|<s sigma^2) 0.926  counts equal 0.713
+  formula s=1: mean 1.250 P 0.286; s=1+2/u^2+9/u^4: mean 1.733 P 0.177; limit P 0.309
