@@ -1,5 +1,7 @@
 # The semidefinite relaxation at the maximum-likelihood signs in Gaussian Z2 synchronization
 
+Zenodo: [doi:10.5281/zenodo.25627206](https://doi.org/10.5281/zenodo.25627206) (all versions).
+
 Yitzchak Shmalo
 
 One observes A = zz' - I + sigma W with z in {-1,1}^n and Gaussian noise W, and the maximum-likelihood estimate x
