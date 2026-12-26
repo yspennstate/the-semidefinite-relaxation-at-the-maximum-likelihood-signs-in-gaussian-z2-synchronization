@@ -19,7 +19,7 @@ The Poisson limit for the planted signs z is due to Campbell, Luh, O'Rourke, Are
 
 ## Contents
 
-- `paper.tex`, `paper.pdf`: the paper.
+- `paper.tex`, [`paper.pdf`](paper.pdf): the paper.
 - `code/window_law.py`: the simulations and the finite-size formulas.
 - `data/excess_n200_*.csv`, `data/excess_n400_*.csv`, `data/matrices_n800_*.csv`: one row for each simulated matrix. The
   columns are described at the top of the program.
